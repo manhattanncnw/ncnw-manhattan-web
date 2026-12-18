@@ -55,7 +55,7 @@ function LoginForm() {
           <ShieldCheck className="w-8 h-8" />
         </div>
         <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
-          Member & Committee Portal
+          Committee & Member Portal
         </h1>
         <p className="text-purple-100 text-base mt-1.5">
           NCNW Manhattan Section • Passwordless Sign-In
