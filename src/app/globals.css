@@ -1,26 +1,22 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  /* Official NCNW Pantone Brand Palette */
+  --color-ncnw-purple: #3c1361;       /* Pantone 520 C (Primary Foundation) */
+  --color-ncnw-purple-dark: #240a3b;  /* Hover / Deep Accent */
+  --color-ncnw-gold: #e5a823;         /* Pantone 874 C (Ceremonial Accent) */
+  --color-ncnw-black: #101820;        /* Pantone 6 C (Accessible Body Text) */
+  --color-ncnw-peach: #ffbe9f;        /* Pantone 162 C (Warm Highlights) */
+  --color-ncnw-orange: #fe5000;       /* Pantone 021 C (Urgent CTAs/Badges) */
+  --color-ncnw-ivory: #fdfcf7;        /* Warm Accessible Canvas */
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: #fdfcf7;
+  color: #101820;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
 }
