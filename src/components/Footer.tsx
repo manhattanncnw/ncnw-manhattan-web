@@ -73,7 +73,7 @@ export default function Footer() {
         </div>
 
         <div className="mt-10 pt-6 border-t border-gray-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-400">
-          <p>&copy; {new Date().getFullYear()} NCNW Manhattan Section. All rights reserved.</p>
+          <p>&copy; 2026 NCNW Manhattan Section. All rights reserved.</p>
           <p>Digital Infrastructure maintained by the Website &amp; Social Media Committee.</p>
         </div>
       </div>
