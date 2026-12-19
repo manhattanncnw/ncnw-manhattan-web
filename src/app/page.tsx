@@ -1,4 +1,16 @@
 import Image from "next/image";
+import Link from 'next/link'
+import { createClient } from '@/lib/supabase/server'
+import {
+  ArrowRight,
+  Calendar,
+  HeartPulse,
+  Users,
+  HandHeart,
+  Lock,
+  MapPin,
+  Sparkles,
+} from 'lucide-react'
 
 export default function Home() {
   return (
