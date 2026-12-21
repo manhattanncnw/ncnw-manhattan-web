@@ -52,7 +52,7 @@ export default function LoginPage() {
 
         <div className="border border-gray-200 rounded-md overflow-hidden shadow-sm bg-white">
           {/* Charcoal Header (matches ncnw.org #1C1C1C) */}
-          <div className="bg-[#1C1C1C] px-8 py-9 text-center">
+          <div className="bg-[#3C0258] px-8 py-9 text-center">
             <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
               Committee &amp; Member Portal
             </h1>
