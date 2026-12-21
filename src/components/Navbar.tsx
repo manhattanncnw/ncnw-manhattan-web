@@ -19,22 +19,6 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 w-full bg-white border-b border-gray-200">
-      {/* Charcoal Top Utility Bar (matches ncnw.org #1C1C1C) */}
-      <div className="bg-[#1C1C1C] text-[#B9B9B9]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-9 flex items-center justify-between text-xs tracking-wide">
-          <span>National Council of Negro Women, Inc. &middot; Manhattan Section</span>
-          <div className="hidden sm:flex items-center gap-4">
-            <a
-              href="mailto:manhattanncnw@gmail.com"
-              className="hover:text-[#DEBFFF] transition"
-            >
-              manhattanncnw@gmail.com
-            </a>
-            <span className="text-[#DEBFFF] font-medium">Est. November 1953</span>
-          </div>
-        </div>
-      </div>
-
       {/* Main White Header */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-20">
@@ -75,7 +59,7 @@ export default function Navbar() {
               )
             })}
 
-            {/* Soft Lavender Button (matches ncnw.org #DEBFFF + #3C0258) */}
+            {/* Soft Lavender Button */}
             <Link
               href="/login"
               className="ml-2 px-5 py-2.5 bg-[#DEBFFF] hover:bg-[#cfa4fa] text-[#3C0258] text-sm font-semibold rounded-sm transition"
