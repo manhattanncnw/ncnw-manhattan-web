@@ -9,7 +9,7 @@ This repository replaces the Section's static legacy page with a modern, accessi
 ## Institutional Custody & Governance
 
 - **Repository Owner:** `manhattanncnw` (`Techmanhattanncnw@gmail.com`) — holds permanent administrative custody of this repository, cloud hosting (Vercel), database/auth/storage (Supabase), and transactional email (Resend).
-- **Pro Bono Engineering:** Contributed by **Tanesha Fuller (`tef3573`)** via feature branches and Pull Requests reviewed and merged into `main`.
+- **Engineering:** Contributed by **Tanesha Fuller (`tef3573`)** via feature branches and Pull Requests reviewed and merged into `main`.
 - **Governance Policy:** See [`src/doc/governance.md`](src/doc/governance.md) for ownership, access control, and succession guidelines.
 - **Milestone Reports:** See [`docs/milestone-1-report.md`](docs/milestone-1-report.md).
 
