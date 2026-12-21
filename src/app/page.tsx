@@ -149,76 +149,46 @@ function EventsFallback() {
 export default function HomePage() {
   return (
     <main className="bg-white text-[#333333]">
-      {/* 1. Charcoal Hero Banner */}
+      {/* 1. Charcoal Hero Banner (1953 Legacy content removed pending historian review) */}
       <section className="bg-[#1C1C1C] text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-28">
           <div className="max-w-3xl space-y-6">
-            <p className="text-xs sm:text-sm font-semibold uppercase tracking-widest text-[#DEBFFF]">
-              National Council of Negro Women, Inc. &middot; Chartered November 1953
-            </p>
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-tight text-white">
               Leading, Empowering, and Advocating in Manhattan
             </h1>
-            <p className="text-lg sm:text-xl text-[#B9B9B9] leading-relaxed max-w-2xl">
-              Carrying on the legacy of Founder Dr. Mary McLeod Bethune and President
-              Emerita Dr. Dorothy Irene Height through community service, health equity,
-              and civic leadership.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 pt-2">
+            <div className="pt-2">
               <Link
                 href="/membership"
                 className="inline-flex items-center justify-center px-7 py-3.5 bg-[#DEBFFF] hover:bg-[#cfa4fa] text-[#3C0258] font-semibold text-base rounded-sm transition"
               >
                 Join the Section
               </Link>
-              <Link
-                href="/about"
-                className="inline-flex items-center justify-center px-7 py-3.5 border border-white/40 hover:border-[#DEBFFF] text-white hover:text-[#DEBFFF] font-semibold text-base rounded-sm transition"
-              >
-                Our 1953 Legacy
-              </Link>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 2. Presidential Welcome */}
+      {/* 2. President's Message Placeholder */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start border-b border-gray-200 pb-16">
-          <div className="lg:col-span-5 space-y-3">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 border-2 border-dashed border-[#642D92]/30 bg-[#F9F7FC] rounded-sm p-10 text-center sm:text-left">
+          <div className="space-y-1">
             <p className="text-xs font-semibold uppercase tracking-widest text-[#642D92]">
-              Welcome Message
+              President&apos;s Message
             </p>
-            <h2 className="text-3xl font-bold text-[#3C0258] leading-snug">
-              Strength in Unity, Purpose in Service
-            </h2>
-          </div>
-          <div className="lg:col-span-7 space-y-4">
-            <p className="text-lg text-[#555555] leading-relaxed">
-              Welcome to the Manhattan Section of the National Council of Negro Women,
-              Inc. Since November 1953, our members have worked together to uplift
-              women of African descent, their families, and neighborhoods across New York
-              City.
-            </p>
-            <p className="text-base text-[#555555] leading-relaxed">
-              Whether you are a longtime life member, a new member looking to join a
-              committee, or a community partner, we invite you to connect with our nine
-              standing committees and ongoing initiatives.
-            </p>
-            <p className="text-sm font-semibold text-[#3C0258] pt-1">
-              &mdash; Diandra Grinage, President, NCNW Manhattan Section
+            <p className="text-lg font-medium text-[#3C0258]">
+              This space is reserved for the President&apos;s welcome message.
             </p>
           </div>
+          <span className="text-xs font-semibold uppercase tracking-wider text-[#642D92]/80 px-3 py-1.5 border border-[#642D92]/25 rounded-sm bg-white">
+            Coming Soon
+          </span>
         </div>
       </section>
 
-      {/* 3. Core Four */}
+      {/* 3. Core Four Priorities ("NATIONAL MANDATE" label removed) */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
         <div className="max-w-2xl mb-10">
-          <p className="text-xs font-semibold uppercase tracking-widest text-[#642D92]">
-            National Mandate
-          </p>
-          <h2 className="text-3xl font-bold text-[#18191A] mt-1">
+          <h2 className="text-3xl font-bold text-[#18191A]">
             Core Four Priorities
           </h2>
         </div>
@@ -238,12 +208,12 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 4. Signature Initiatives */}
-      <section className="bg-[#F9F7FC] border-y border-gray-200 py-16">
+      {/* 4. Section Initiatives (#C259FF background; animations can be added later) */}
+      <section className="bg-[#C259FF] border-y border-[#3C0258]/15 py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-widest text-[#642D92]">
+              <p className="text-xs font-semibold uppercase tracking-widest text-[#3C0258]">
                 Our Work
               </p>
               <h2 className="text-3xl font-bold text-[#18191A] mt-1">
@@ -252,7 +222,7 @@ export default function HomePage() {
             </div>
             <Link
               href="/committees"
-              className="text-sm font-semibold text-[#642D92] hover:text-[#3C0258] hover:underline"
+              className="text-sm font-semibold text-[#3C0258] hover:underline"
             >
               View All Committees &rarr;
             </Link>
@@ -263,7 +233,7 @@ export default function HomePage() {
               <Link
                 key={item.title}
                 href={item.href}
-                className="bg-white border border-gray-200 hover:border-[#642D92] p-7 rounded-sm transition flex flex-col justify-between space-y-4"
+                className="bg-white border border-transparent hover:border-[#3C0258] p-7 rounded-sm transition flex flex-col justify-between space-y-4"
               >
                 <div className="space-y-2.5">
                   <p className="text-xs font-semibold uppercase tracking-wider text-[#642D92]">
@@ -307,7 +277,7 @@ export default function HomePage() {
         </Suspense>
       </section>
 
-      {/* 6. Soft Purple Membership Callout */}
+      {/* 6. Membership Callout */}
       <section className="bg-[#3C0258] text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 flex flex-col sm:flex-row items-center justify-between gap-6">
           <div className="space-y-2 text-center sm:text-left">
