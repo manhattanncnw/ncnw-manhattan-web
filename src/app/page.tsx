@@ -208,8 +208,8 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 4. Section Initiatives (#D48AFF background; animations can be added later) */}
-      <section className="bg-[#D48AFF] border-y border-[#3C0258]/15 py-16">
+      {/* 4. Section Initiatives (#BF97F0 background; animations can be added later) */}
+      <section className="bg-[#BF97F0] border-y border-[#3C0258]/15 py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
             <div>
