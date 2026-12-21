@@ -1,166 +1,153 @@
 'use client'
 
-import { useState, Suspense } from 'react'
-import { useSearchParams } from 'next/navigation'
-import { createClient } from '@/lib/supabase/client'
-import { Mail, CheckCircle2, AlertCircle, ArrowLeft, ShieldCheck } from 'lucide-react'
+import { useState, FormEvent } from 'react'
 import Link from 'next/link'
+import { createClient } from '@/lib/supabase/client'
+import { ArrowLeft, Mail, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react'
 
-function LoginForm() {
-  const searchParams = useSearchParams()
-  const callbackError = searchParams.get('error')
-
+export default function LoginPage() {
   const [email, setEmail] = useState('')
-  const [status, setStatus] = useState<'idle' | 'loading' | 'sent' | 'error'>(
-    callbackError ? 'error' : 'idle'
-  )
-  const [message, setMessage] = useState(
-    callbackError
-      ? 'Your sign-in link expired or was already used. Please request a fresh link below.'
-      : ''
-  )
+  const [status, setStatus] = useState<'idle' | 'loading' | 'sent' | 'error'>('idle')
+  const [errorMessage, setErrorMessage] = useState('')
 
-  const supabase = createClient()
-
-  async function handleSendMagicLink(e: React.FormEvent) {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    const cleanEmail = email.trim().toLowerCase()
-    if (!cleanEmail) return
-
     setStatus('loading')
-    setMessage('')
+    setErrorMessage('')
 
-    const redirectTo = `${window.location.origin}/auth/callback`
-    const { error } = await supabase.auth.signInWithOtp({
-      email: cleanEmail,
-      options: {
-        emailRedirectTo: redirectTo,
-      },
-    })
+    try {
+      const supabase = createClient()
+      const redirectTo = `${window.location.origin}/auth/callback`
 
-    if (error) {
-      setStatus('error')
-      setMessage(error.message || 'Unable to send sign-in link. Please double-check your email and try again.')
-    } else {
+      const { error } = await supabase.auth.signInWithOtp({
+        email: email.trim(),
+        options: {
+          emailRedirectTo: redirectTo,
+        },
+      })
+
+      if (error) {
+        setErrorMessage(error.message)
+        setStatus('error')
+        return
+      }
+
       setStatus('sent')
-      setMessage(`We sent a one-click sign-in link to ${cleanEmail}.`)
+    } catch {
+      setErrorMessage('Something went wrong sending your sign-in link. Please try again.')
+      setStatus('error')
     }
   }
 
   return (
-    <div className="bg-white border-2 border-[#3C1361]/20 rounded-2xl shadow-lg overflow-hidden">
-      {/* Header Banner in Primary NCNW Purple (#3C1361) & Gold (#E5A823) */}
-      <div className="bg-[#3C1361] px-6 py-8 text-center border-b-4 border-[#E5A823]">
-        <div className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-[#E5A823]/20 text-[#E5A823] mb-3">
-          <ShieldCheck className="w-8 h-8" />
-        </div>
-        <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
-          Committee & Member Portal
-        </h1>
-        <p className="text-purple-100 text-base mt-1.5">
-          NCNW Manhattan Section • Passwordless Sign-In
-        </p>
-      </div>
-
-      <div className="p-6 sm:p-8">
-        {status === 'sent' ? (
-          <div className="text-center space-y-5 py-3">
-            <CheckCircle2 className="w-16 h-16 text-emerald-600 mx-auto" />
-            <h2 className="text-2xl font-bold text-[#101820]">Check Your Email</h2>
-            <p className="text-lg text-gray-800 leading-relaxed">{message}</p>
-            <div className="bg-[#FDFCF7] border border-[#E5A823]/50 rounded-xl p-4 text-left text-base text-gray-700 space-y-1.5">
-              <p className="font-semibold text-[#3C1361]">How to finish signing in:</p>
-              <p>1. Open your email inbox (check Spam/Promotions if needed).</p>
-              <p>2. Click the <strong>Confirm your mail</strong> button inside the message.</p>
-              <p>3. You will be signed in automatically—no password needed.</p>
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                setStatus('idle')
-                setMessage('')
-              }}
-              className="mt-2 inline-block text-base font-semibold text-[#3C1361] underline hover:text-[#240A3B] cursor-pointer"
-            >
-              Send to a different email address
-            </button>
-          </div>
-        ) : (
-          <form onSubmit={handleSendMagicLink} className="space-y-6">
-            <div>
-              <label
-                htmlFor="email"
-                className="block text-lg font-bold text-[#101820] mb-2"
-              >
-                Your Email Address
-              </label>
-              <div className="relative">
-                <Mail className="w-5 h-5 text-gray-500 absolute left-4 top-1/2 -translate-y-1/2" />
-                <input
-                  id="email"
-                  name="email"
-                  type="email"
-                  autoComplete="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="name@example.com"
-                  className="w-full pl-12 pr-4 py-4 text-lg text-[#101820] border-2 border-gray-300 rounded-xl focus:outline-none focus:border-[#3C1361] focus:ring-2 focus:ring-[#3C1361]/20"
-                />
-              </div>
-              <p className="text-sm text-gray-600 mt-2.5 leading-relaxed">
-                No password is required. Enter the email registered with the Manhattan Section and we will send you a secure, one-click sign-in link.
-              </p>
-            </div>
-
-            {status === 'error' && (
-              <div
-                role="alert"
-                className="flex items-start gap-3 p-4 rounded-xl bg-red-50 border border-red-200 text-red-900 text-base"
-              >
-                <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 text-red-600" />
-                <span>{message}</span>
-              </div>
-            )}
-
-            <button
-              type="submit"
-              disabled={status === 'loading'}
-              className="w-full py-4 px-6 rounded-xl bg-[#3C1361] hover:bg-[#240A3B] disabled:opacity-60 text-white font-bold text-lg shadow-md border-b-2 border-[#E5A823] transition cursor-pointer"
-            >
-              {status === 'loading' ? 'Sending Your Link...' : 'Email Me a Sign-In Link'}
-            </button>
-          </form>
-        )}
-      </div>
-    </div>
-  )
-}
-
-export default function LoginPage() {
-  return (
-    <main className="min-h-screen bg-[#FDFCF7] flex flex-col justify-center items-center px-4 py-12">
-      <div className="w-full max-w-lg">
+    <main className="min-h-[calc(100vh-140px)] bg-white text-[#333333] py-12 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-lg mx-auto">
         <Link
           href="/"
-          className="inline-flex items-center gap-2 text-base font-semibold text-[#3C1361] hover:underline mb-6"
+          className="inline-flex items-center gap-2 text-sm font-medium text-[#642D92] hover:text-[#3C0258] mb-6 transition"
         >
           <ArrowLeft className="w-4 h-4" />
           Back to Public Website
         </Link>
 
-        <Suspense
-          fallback={
-            <div className="bg-white rounded-2xl p-8 text-center text-[#3C1361] font-semibold">
-              Loading sign-in portal...
-            </div>
-          }
-        >
-          <LoginForm />
-        </Suspense>
+        <div className="border border-gray-200 rounded-md overflow-hidden shadow-sm bg-white">
+          {/* Charcoal Header (matches ncnw.org #1C1C1C) */}
+          <div className="bg-[#1C1C1C] px-8 py-9 text-center">
+            <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+              Committee &amp; Member Portal
+            </h1>
+            <p className="text-sm text-[#DEBFFF] mt-2 font-medium">
+              NCNW Manhattan Section &middot; Passwordless Sign-In
+            </p>
+          </div>
 
-        <p className="text-center text-xs text-gray-500 mt-6">
-          National Council of Negro Women, Inc. — Manhattan Section • Financial Member &amp; Committee Access
+          <div className="p-8 sm:p-10">
+            {status === 'sent' ? (
+              <div className="text-center space-y-4 py-4">
+                <CheckCircle2 className="w-12 h-12 text-[#642D92] mx-auto" />
+                <h2 className="text-xl font-bold text-[#18191A]">Check Your Email</h2>
+                <p className="text-base text-[#555555] leading-relaxed">
+                  We sent a one-click sign-in link to{' '}
+                  <span className="font-semibold text-[#18191A]">{email}</span>. Click
+                  the link in that email to access your account.
+                </p>
+                <p className="text-xs text-[#555555] pt-2">
+                  Didn&apos;t receive it? Check your spam folder or try again below.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setStatus('idle')
+                    setEmail('')
+                  }}
+                  className="mt-4 w-full py-3.5 px-5 bg-[#DEBFFF] hover:bg-[#cfa4fa] text-[#3C0258] font-semibold text-base rounded-sm transition cursor-pointer"
+                >
+                  Send Another Link
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={handleSubmit} className="space-y-6">
+                <div className="space-y-2">
+                  <label
+                    htmlFor="email"
+                    className="block text-base font-semibold text-[#18191A]"
+                  >
+                    Your Email Address
+                  </label>
+                  <div className="relative">
+                    <Mail className="w-5 h-5 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      id="email"
+                      name="email"
+                      type="email"
+                      required
+                      autoComplete="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="name@example.com"
+                      className="w-full pl-11 pr-4 py-3.5 text-lg text-[#18191A] bg-white border border-gray-300 rounded-sm focus:outline-none focus:ring-2 focus:ring-[#642D92] focus:border-[#642D92] transition"
+                    />
+                  </div>
+                  <p className="text-sm text-[#555555] leading-relaxed pt-1">
+                    No password is required. Enter the email registered with the Manhattan
+                    Section and we will send you a secure, one-click sign-in link.
+                  </p>
+                </div>
+
+                {status === 'error' && (
+                  <div
+                    role="alert"
+                    className="flex items-start gap-2.5 p-3.5 bg-red-50 border border-red-200 rounded-sm text-sm text-red-800"
+                  >
+                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                    <span>{errorMessage}</span>
+                  </div>
+                )}
+
+                {/* Soft Lavender Primary Button */}
+                <button
+                  type="submit"
+                  disabled={status === 'loading'}
+                  className="w-full py-3.5 px-5 bg-[#DEBFFF] hover:bg-[#cfa4fa] disabled:opacity-60 text-[#3C0258] font-semibold text-base rounded-sm transition inline-flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  {status === 'loading' ? (
+                    <>
+                      <Loader2 className="w-5 h-5 animate-spin" />
+                      Sending Link...
+                    </>
+                  ) : (
+                    'Email Me a Sign-In Link'
+                  )}
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
+
+        <p className="text-center text-xs text-[#555555] mt-6 leading-relaxed">
+          National Council of Negro Women, Inc. &middot; Manhattan Section
+          <br />
+          Financial Member &amp; Committee Access
         </p>
       </div>
     </main>
