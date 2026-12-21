@@ -1,31 +1,31 @@
 # Milestone 1 Completion Report: Infrastructure, Auth & Governance
 
 **Repository:** `manhattanncnw/ncnw-manhattan-web`  
-**Organization:** National Council of Negro Women, Inc. — Manhattan Section (Chartered November 1953)  
+**Organization:** National Council of Negro Women, Inc. — Manhattan Section
 **Institutional Custody:** `manhattanncnw` (`Techmanhattanncnw@gmail.com`)  
 **Pro Bono Lead Developer:** Tanesha Fuller (`tef3573`)  
 **Approving Officer:** President Diandra Grinage  
-**Milestone Due Date:** December 21, 2026 (Overall Target Launch: February 13, 2027)  
+**Milestone Due Date:** December 20, 2026 (Overall Target Launch: January 9, 2027)  
 **Status:** Completed
 
 ---
 
 ## 1. Executive Summary
-Milestone 1 established the institutional ownership boundary, production cloud infrastructure, relational PostgreSQL schema with Row-Level Security (RLS), and end-to-end passwordless magic-link authentication for the NCNW Manhattan Section web platform. All organizational assets remain permanently under Section custody (`manhattanncnw`), while application code is contributed pro bono via Pull Requests by `tef3573`.
+Milestone 1 established the institutional ownership boundary, production cloud infrastructure, relational PostgreSQL schema with Row-Level Security (RLS), and end-to-end passwordless magic-link authentication for the NCNW Manhattan Section web platform. All organizational assets remain permanently under Section custody (`manhattanncnw`), while application code is contributed via Pull Requests by `tef3573`.
 
 ---
 
 ## 2. Governance, Ownership & Project Management
-- **Governance Charter:** Committed `src/doc/governance.md` defining institutional custody vs. pro bono engineering workflows.
+- **Governance Charter:** Committed `src/doc/governance.md` defining institutional custody vs. engineering workflows.
 - **GitHub Labels:**
   - `owner:ncnw-infra` (`#3C1361`) — Organizational infrastructure, custody, DNS, DB schema, and production deploys.
-  - `owner: tanesha-dev` (`#E5A823`) — Pro bono software engineering features and PRs authored by `tef3573`.
+  - `owner: tanesha-dev` (`#E5A823`) — software engineering features and PRs authored by `tef3573`.
   - `type:governance` (`#0E8A16`) — Documentation, succession, and access policies.
 - **Milestones & Due Dates:**
-  - Milestone 1: Infrastructure, Auth & Governance — Due December 21, 2026
-  - Milestone 2: Public Website & 1953 Legacy Hub — Due January 11, 2027
-  - Milestone 3: Financial Member Sanctuary & Committee CMS — Due February 1, 2027
-  - Milestone 4: Executive Approvals, Vaults & Handoff — Due February 13, 2027
+  - Milestone 1: Infrastructure, Auth & Governance — Due December 20, 2026
+  - Milestone 2: Public Website & 1953 Legacy Hub — Due December 26, 2026
+  - Milestone 3: Financial Member Sanctuary & Committee CMS — Due January 2, 2027
+  - Milestone 4: Executive Approvals, Vaults & Handoff — Due January 8, 2027
 - **Project Board:** `@manhattanncnw's website project` tracking Parent Issues `#1`–`#6` and nested sub-issues with live progress bars.
 
 ---
@@ -56,9 +56,9 @@ Milestone 1 established the institutional ownership boundary, production cloud i
 - **Backend / DB / Storage:** Supabase (PostgreSQL, SSR Auth, Row-Level Security, Storage)
 - **Email:** Resend SMTP (Free Tier)
 - **Hosting:** Vercel (Automated preview & production deployments)
-- **Budget Impact:** $0/month development infrastructure; $0 engineering labor (pro bono), within the $300/year operating cap.
+- **Budget Impact:** $0/month development infrastructure; $0 engineering labor, within the $300/year operating cap.
 
 ---
 
 ## 6. Transition to Milestone 2
-Next phase: **Milestone 2: Public Website & 1953 Legacy Hub** (Due January 11, 2027), beginning with **Issue #17** (NCNW Pantone brand theme, responsive navbar, and 501(c)(3) footer) through **Issue #22** (Two-Step Membership Gateway).
+Next phase: **Milestone 2: Public Website & Legacy Hub** (Due December 26, 2026), beginning with **Issue #17** (NCNW Pantone brand theme, responsive navbar, and 501(c)(3) footer) through **Issue #22** (Two-Step Membership Gateway).
