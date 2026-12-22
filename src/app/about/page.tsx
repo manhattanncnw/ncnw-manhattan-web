@@ -27,7 +27,7 @@ export default function AboutPage() {
       </section>
 
       {/* 2. NCNW National History (Placeholder) */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-8">
         <div className="border-2 border-dashed border-[#642D92]/30 bg-[#F9F7FC] rounded-sm p-10 space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <h2 className="text-2xl sm:text-3xl font-bold text-[#3C0258]">
@@ -43,56 +43,56 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* 3. Manhattan Section History (Placeholder) */}
-      <section className="bg-[#BF97F0] border-y border-[#3C0258]/15 py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-white rounded-sm p-10 border-2 border-dashed border-[#3C0258]/25 space-y-3">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <h2 className="text-2xl sm:text-3xl font-bold text-[#3C0258]">
-                Manhattan Section History
-              </h2>
-              <span className="self-start sm:self-auto text-xs font-semibold uppercase tracking-wider text-[#642D92]/80 px-3 py-1.5 border border-[#642D92]/25 rounded-sm bg-[#F9F7FC]">
-                Content Coming Soon
-              </span>
-            </div>
-            <p className="text-base text-[#555555]">
-              This section is reserved for the Manhattan Section&apos;s history and timeline.
-            </p>
+      {/* 3. Manhattan Section History (Placeholder on White) */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-16">
+        <div className="border-2 border-dashed border-[#642D92]/30 bg-[#F9F7FC] rounded-sm p-10 space-y-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <h2 className="text-2xl sm:text-3xl font-bold text-[#3C0258]">
+              Manhattan Section History
+            </h2>
+            <span className="self-start sm:self-auto text-xs font-semibold uppercase tracking-wider text-[#642D92]/80 px-3 py-1.5 border border-[#642D92]/25 rounded-sm bg-white">
+              Content Coming Soon
+            </span>
           </div>
+          <p className="text-base text-[#555555]">
+            This section is reserved for the Manhattan Section&apos;s history and timeline.
+          </p>
         </div>
       </section>
 
-      {/* 4. Executive Committee (Placeholder Grid) */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
-          <h2 className="text-3xl font-bold text-[#18191A]">
-            Executive Committee
-          </h2>
-          <Link
-            href="/committees"
-            className="text-sm font-semibold text-[#642D92] hover:text-[#3C0258] hover:underline"
-          >
-            View Committees &rarr;
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {executiveCommitteeSlots.map((role) => (
-            <div
-              key={role}
-              className="border-2 border-dashed border-[#642D92]/25 bg-white rounded-sm p-6 space-y-3"
+      {/* 4. Executive Committee (#BF97F0 background) */}
+      <section className="bg-[#BF97F0] border-y border-[#3C0258]/15 py-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+            <h2 className="text-3xl font-bold text-[#18191A]">
+              Executive Committee
+            </h2>
+            <Link
+              href="/committees"
+              className="text-sm font-semibold text-[#3C0258] hover:underline"
             >
-              {/* Photo placeholder */}
-              <div className="w-16 h-16 rounded-full bg-[#F9F7FC] border border-[#642D92]/20" />
-              <div className="space-y-1">
-                <p className="text-xs font-semibold uppercase tracking-wider text-[#642D92]">
-                  {role}
-                </p>
-                <p className="text-lg font-bold text-[#18191A]">Name TBD</p>
-                <p className="text-sm text-[#555555]">Bio coming soon.</p>
+              View Committees &rarr;
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {executiveCommitteeSlots.map((role) => (
+              <div
+                key={role}
+                className="border-2 border-dashed border-[#3C0258]/25 bg-white rounded-sm p-6 space-y-3"
+              >
+                {/* Photo placeholder */}
+                <div className="w-16 h-16 rounded-full bg-[#F9F7FC] border border-[#642D92]/20" />
+                <div className="space-y-1">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[#642D92]">
+                    {role}
+                  </p>
+                  <p className="text-lg font-bold text-[#18191A]">Name TBD</p>
+                  <p className="text-sm text-[#555555]">Bio coming soon.</p>
+                </div>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </section>
 
