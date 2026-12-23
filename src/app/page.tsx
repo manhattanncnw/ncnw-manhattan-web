@@ -7,8 +7,7 @@ interface PublicEvent {
   title: string
   description: string
   event_date: string
-  location: string
-  is_public_venue: boolean
+  location: string | null
   registration_link: string | null
   committees: { name: string } | null
 }
@@ -66,7 +65,7 @@ async function UpcomingEvents() {
   const { data: events } = await supabase
     .from('events')
     .select(
-      'id, title, description, event_date, location, is_public_venue, registration_link, committees(name)'
+      'id, title, description, event_date, location, registration_link, committees(name)'
     )
     .eq('status', 'published')
     .order('event_date', { ascending: true })
@@ -114,18 +113,11 @@ async function UpcomingEvents() {
               </p>
             </div>
 
-            <div className="pt-4 border-t border-gray-100 text-sm">
-              {event.is_public_venue ? (
+            {event.location && (
+              <div className="pt-4 border-t border-gray-100 text-sm">
                 <p className="text-[#333333] font-medium">{event.location}</p>
-              ) : (
-                <Link
-                  href="/login"
-                  className="text-[#642D92] font-semibold hover:text-[#3C0258] hover:underline"
-                >
-                  Sign in to view venue address &rarr;
-                </Link>
-              )}
-            </div>
+              </div>
+            )}
           </article>
         )
       })}
@@ -149,7 +141,7 @@ function EventsFallback() {
 export default function HomePage() {
   return (
     <main className="bg-white text-[#333333]">
-      {/* 1. Charcoal Hero Banner (1953 Legacy content removed pending historian review) */}
+      {/* 1. Charcoal Hero Banner */}
       <section className="bg-[#1C1C1C] text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-28">
           <div className="max-w-3xl space-y-6">
@@ -185,7 +177,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 3. Core Four Priorities ("NATIONAL MANDATE" label removed) */}
+      {/* 3. Core Four Priorities */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
         <div className="max-w-2xl mb-10">
           <h2 className="text-3xl font-bold text-[#18191A]">
@@ -208,7 +200,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 4. Section Initiatives (#BF97F0 background; animations can be added later) */}
+      {/* 4. Section Initiatives */}
       <section className="bg-[#BF97F0] border-y border-[#3C0258]/15 py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">

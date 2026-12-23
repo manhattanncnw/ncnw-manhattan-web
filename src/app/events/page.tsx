@@ -7,8 +7,7 @@ interface PublicEvent {
   title: string
   description: string
   event_date: string
-  location: string
-  is_public_venue: boolean
+  location: string | null
   registration_link: string | null
   committees: { name: string } | null
 }
@@ -19,7 +18,7 @@ async function EventsList() {
   const { data: events } = await supabase
     .from('events')
     .select(
-      'id, title, description, event_date, location, is_public_venue, registration_link, committees(name)'
+      'id, title, description, event_date, location, registration_link, committees(name)'
     )
     .eq('status', 'published')
     .order('event_date', { ascending: true })
@@ -67,21 +66,8 @@ async function EventsList() {
             </div>
 
             <div className="pt-4 border-t border-gray-100 space-y-3 text-sm">
-              {/* Venue Privacy Shield */}
-              {event.is_public_venue ? (
+              {event.location && (
                 <p className="text-[#333333] font-medium">{event.location}</p>
-              ) : (
-                <div className="bg-[#F9F7FC] border border-[#642D92]/20 rounded-sm p-3 space-y-1">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-[#642D92]">
-                    Private Venue
-                  </p>
-                  <Link
-                    href="/login"
-                    className="text-sm font-semibold text-[#3C0258] hover:underline"
-                  >
-                    Sign in to view venue address &rarr;
-                  </Link>
-                </div>
               )}
 
               {event.registration_link && (
@@ -126,8 +112,8 @@ export default function EventsPage() {
               Events Calendar
             </h1>
             <p className="text-lg text-[#B9B9B9]">
-              Upcoming meetings, workshops, and community service events. Private venue
-              addresses are visible to signed-in members.
+              Upcoming meetings, workshops, and community service events for the NCNW
+              Manhattan Section.
             </p>
           </div>
         </div>
@@ -145,10 +131,10 @@ export default function EventsPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 flex flex-col sm:flex-row items-center justify-between gap-6">
           <div className="space-y-2 text-center sm:text-left">
             <h2 className="text-2xl sm:text-3xl font-bold">
-              Looking for Private Meeting Details?
+              Ready to Get Involved?
             </h2>
             <p className="text-[#DEBFFF] text-base">
-              Sign in to the Member Portal to view protected venue addresses and RSVPs.
+              Sign in to the Member Portal for committee updates and RSVPs.
             </p>
           </div>
           <Link
