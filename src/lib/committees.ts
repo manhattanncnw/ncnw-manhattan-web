@@ -6,18 +6,6 @@ export interface ProgramItem {
 
 export const PROGRAMS: ProgramItem[] = [
   {
-    slug: 'program',
-    name: 'Program',
-    summary:
-      'Chaired by the First Vice President, develops programs and initiatives aligned with NCNW’s mission, creating content for workshops, events, and collaborations with external partners.',
-  },
-  {
-    slug: 'membership',
-    name: 'Membership',
-    summary:
-      'Chaired by the Second Vice President, develops strategies to recruit, engage, recognize, and retain members.',
-  },
-  {
     slug: 'yaca',
     name: 'Youth, Young Adult and Collegiate Affairs (YACA)',
     summary:
@@ -28,24 +16,6 @@ export const PROGRAMS: ProgramItem[] = [
     name: 'Social Justice',
     summary:
       'Implements NCNW’s social justice initiatives locally through education, advocacy, and community engagement.',
-  },
-  {
-    slug: 'bylaws',
-    name: 'Bylaws',
-    summary:
-      'Consists of five (5) members appointed by the President, including the Parliamentarian. Reviews, edits, and submits proposed amendments and recommendations to the membership.',
-  },
-  {
-    slug: 'audit',
-    name: 'Audit',
-    summary:
-      'Consists of three (3) members appointed by the President, excluding financial officers. Audits the Treasurer’s and Financial Secretary’s books and records to promote financial accountability and accuracy.',
-  },
-  {
-    slug: 'resource-development',
-    name: 'Resource Development',
-    summary:
-      'Develops and implements fundraising strategies, organizes fundraising events, identifies potential donors and sponsors, and prepares grant applications to support the Section’s programs and operations.',
   },
   {
     slug: 'international-affairs',
