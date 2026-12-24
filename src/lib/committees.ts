@@ -18,12 +18,6 @@ export const PROGRAMS: ProgramItem[] = [
       'Implements NCNW’s social justice initiatives locally through education, advocacy, and community engagement.',
   },
   {
-    slug: 'international-affairs',
-    name: 'International Affairs',
-    summary:
-      'Implements NCNW’s international programs and initiatives locally.',
-  },
-  {
     slug: 'community-service',
     name: 'Community Service',
     summary:
