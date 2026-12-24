@@ -24,20 +24,18 @@ export default function Navbar() {
     <header className="sticky top-0 z-50 w-full bg-white border-b border-gray-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-20">
-          {/* Brand Logo + Name */}
+          {/* Clickable Brand Logo -> Home */}
           <Link
             href="/"
-            className="flex items-center gap-3 shrink-0"
+            aria-label="NCNW Manhattan Section Home"
+            className="flex items-center shrink-0"
             onClick={() => setMobileOpen(false)}
           >
             <img
               src="/manhattan-logo.png"
-              alt="NCNW Manhattan Section logo"
-              className="h-10 w-auto object-contain"
+              alt="NCNW Manhattan Section"
+              className="h-12 w-auto object-contain"
             />
-            <span className="text-lg sm:text-xl font-bold text-[#3C0258] tracking-tight">
-              NCNW Manhattan Section
-            </span>
           </Link>
 
           {/* Desktop Navigation */}
