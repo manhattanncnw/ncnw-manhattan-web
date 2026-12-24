@@ -3,24 +3,24 @@ import Link from 'next/link'
 const membershipTiers = [
   {
     name: 'Annual Member',
-    nationalDues: 'Paid via ncnw.org',
-    sectionDues: 'Amount TBD',
+    nationalDues: '$75 new / $85 renewing (w/ late fee)',
+    sectionDues: 'Paid via PayPal',
     description:
       'Full membership for individuals renewing annually at both the national and local Manhattan Section levels.',
   },
   {
-    name: 'Youth / Collegiate / Young Adult',
-    nationalDues: 'Paid via ncnw.org',
-    sectionDues: 'Amount TBD',
+    name: 'Youth / Collegiate',
+    nationalDues: '$10 Youth / $25 Collegiate',
+    sectionDues: 'Paid via PayPal',
     description:
-      'Reduced-rate membership supporting youth, college students, and young adults involved in YACA initiatives.',
+      'Reduced-rate membership supporting middle/high school youth and college students involved in YACA initiatives.',
   },
   {
-    name: 'Life / Legacy Member',
-    nationalDues: 'Paid via ncnw.org',
-    sectionDues: 'Amount TBD',
+    name: 'Life / Legacy Life Member',
+    nationalDues: '$1,000 Life / $1,500 Legacy (+ $25/yr per capita)',
+    sectionDues: 'Paid via PayPal',
     description:
-      'For Life and Legacy members of National NCNW who affiliate with and pay local dues to the Manhattan Section.',
+      'For Life and Legacy Life members of National NCNW who affiliate with and pay local dues to the Manhattan Section.',
   },
 ]
 
@@ -75,8 +75,8 @@ export default function MembershipPage() {
                 Join or Renew with National NCNW
               </h3>
               <p className="text-base text-[#555555] leading-relaxed">
-                Visit the official National NCNW website to enroll as a new member or
-                renew your existing national membership. Be sure to select the{' '}
+                Visit the official National NCNW membership page to enroll as a new
+                member or renew your existing national membership. Be sure to select the{' '}
                 <strong>Manhattan Section</strong> as your local affiliate when prompted.
               </p>
               <ul className="space-y-2 text-sm text-[#333333] list-disc list-inside">
@@ -87,12 +87,12 @@ export default function MembershipPage() {
 
             <div>
               <a
-                href="https://ncnw.org"
+                href="https://ncnw.org/membership/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center w-full sm:w-auto px-6 py-3 bg-[#DEBFFF] hover:bg-[#cfa4fa] text-[#3C0258] font-semibold text-base rounded-sm transition"
               >
-                Go to National NCNW (ncnw.org) &rarr;
+                Go to National NCNW (ncnw.org/membership) &rarr;
               </a>
             </div>
           </div>
@@ -107,25 +107,29 @@ export default function MembershipPage() {
                 Pay Manhattan Section Dues
               </h3>
               <p className="text-base text-[#555555] leading-relaxed">
-                After completing Step 1, submit your local Manhattan Section dues and
-                membership details so our Membership Committee can add you to the section
-                roster.
+                After completing Step 1, submit your local Manhattan Section dues via
+                PayPal so our Membership Committee can add you to the section roster.
               </p>
               <ul className="space-y-2 text-sm text-[#333333] list-disc list-inside">
                 <li>Include your full name, email, phone number, and National ID.</li>
-                <li>
-                  <strong>Online / Zelle / Check:</strong> Exact payment details and link
-                  coming soon.
-                </li>
+                <li>Pay securely online using our Manhattan Section PayPal link below.</li>
               </ul>
             </div>
 
-            <div>
+            <div className="flex flex-col sm:flex-row gap-3">
+              <a
+                href="https://www.paypal.com/instantcommerce/checkout/2KPTXZW6F7LT4"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center px-6 py-3 bg-[#3C0258] hover:bg-[#642D92] text-white font-semibold text-base rounded-sm transition"
+              >
+                Pay Section Dues via PayPal &rarr;
+              </a>
               <a
                 href="mailto:manhattanncnw@gmail.com?subject=Manhattan%20Section%20Membership%20Dues"
-                className="inline-flex items-center justify-center w-full sm:w-auto px-6 py-3 border-2 border-[#3C0258] hover:bg-[#3C0258] hover:text-white text-[#3C0258] font-semibold text-base rounded-sm transition"
+                className="inline-flex items-center justify-center px-5 py-3 border-2 border-[#3C0258] hover:bg-[#3C0258] hover:text-white text-[#3C0258] font-semibold text-base rounded-sm transition"
               >
-                Email Membership Committee
+                Email Committee
               </a>
             </div>
           </div>
@@ -143,8 +147,8 @@ export default function MembershipPage() {
               Membership Tiers
             </h2>
             <p className="text-base text-[#3C0258]">
-              Local Manhattan Section dues amounts are being finalized and will be posted
-              here shortly.
+              National dues are paid on ncnw.org/membership/, and local Manhattan Section
+              dues are paid via PayPal.
             </p>
           </div>
 
@@ -164,13 +168,13 @@ export default function MembershipPage() {
                 <div className="pt-4 border-t border-gray-100 space-y-2 text-sm">
                   <div className="flex justify-between gap-2">
                     <span className="text-[#555555]">National Dues</span>
-                    <span className="font-semibold text-[#3C0258]">
+                    <span className="font-semibold text-[#3C0258] text-right">
                       {tier.nationalDues}
                     </span>
                   </div>
                   <div className="flex justify-between gap-2">
                     <span className="text-[#555555]">Section Dues</span>
-                    <span className="font-semibold text-[#642D92]">
+                    <span className="font-semibold text-[#642D92] text-right">
                       {tier.sectionDues}
                     </span>
                   </div>
@@ -216,8 +220,8 @@ export default function MembershipPage() {
                   Do I need to be a National member first?
                 </p>
                 <p>
-                  Yes. Please complete Step 1 on ncnw.org before submitting your local
-                  Manhattan Section dues so we can verify your National ID.
+                  Yes. Please complete Step 1 on ncnw.org/membership/ before submitting
+                  your local Manhattan Section dues so we can verify your National ID.
                 </p>
               </div>
               <div>
