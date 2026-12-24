@@ -18,30 +18,30 @@ export default function ProgramsPage() {
         </div>
       </section>
 
-      {/* 2. Clickable Program Flexbox Grid */}
+      {/* 2. Balanced 2x2 Program Grid */}
       <section className="bg-[#BF97F0] border-y border-[#3C0258]/15 py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-wrap gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             {PROGRAMS.map((program) => (
               <Link
                 key={program.slug}
                 href={`/programs/${program.slug}`}
-                className="flex flex-col justify-between w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] bg-white border border-transparent hover:border-[#3C0258] rounded-sm overflow-hidden transition group"
+                className="flex flex-col bg-white border border-transparent hover:border-[#3C0258] rounded-sm overflow-hidden transition group"
               >
                 {/* Photo Placeholder */}
-                <div className="h-44 w-full bg-[#F9F7FC] border-b border-gray-100 flex items-center justify-center">
+                <div className="h-52 w-full bg-[#F9F7FC] border-b border-gray-100 flex items-center justify-center">
                   <span className="text-xs font-semibold uppercase tracking-wider text-[#642D92]/60">
                     Photo Coming Soon
                   </span>
                 </div>
 
                 {/* Card Content */}
-                <div className="p-6 flex flex-col flex-1 justify-between space-y-4">
-                  <div className="space-y-2">
-                    <h2 className="text-xl font-bold text-[#18191A] group-hover:text-[#3C0258] transition">
+                <div className="p-7 flex flex-col flex-1 justify-between space-y-5">
+                  <div className="space-y-2.5">
+                    <h2 className="text-2xl font-bold text-[#18191A] group-hover:text-[#3C0258] transition">
                       {program.name}
                     </h2>
-                    <p className="text-sm text-[#555555] leading-relaxed">
+                    <p className="text-base text-[#555555] leading-relaxed">
                       {program.summary}
                     </p>
                   </div>
