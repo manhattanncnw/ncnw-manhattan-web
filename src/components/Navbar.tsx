@@ -13,16 +13,18 @@ const navLinks = [
   { href: '/membership', label: 'Membership' },
 ]
 
+const DONATE_URL =
+  'https://www.paypal.com/donate/?cmd=_s-xclick&hosted_button_id=3Z78QH53THSLG&ssrt=1798129639128'
+
 export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false)
   const pathname = usePathname()
 
   return (
     <header className="sticky top-0 z-50 w-full bg-white border-b border-gray-200">
-      {/* Main White Header */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-20">
-          {/* Clean Sans-Serif Wordmark */}
+          {/* Brand Wordmark */}
           <Link
             href="/"
             className="flex flex-col leading-tight"
@@ -31,13 +33,13 @@ export default function Navbar() {
             <span className="text-xl sm:text-2xl font-bold text-[#3C0258] tracking-tight">
               NCNW Manhattan Section
             </span>
-            <span className="text-xs text-[#642D92] font-medium tracking-wide">
+            <span className="text-[11px] uppercase tracking-[0.14em] text-[#642D92] font-medium">
               Chartered November 1953
             </span>
           </Link>
 
           {/* Desktop Navigation */}
-          <nav aria-label="Primary Navigation" className="hidden md:flex items-center gap-7">
+          <nav aria-label="Primary Navigation" className="hidden md:flex items-center gap-6">
             {navLinks.map((link) => {
               const isActive =
                 link.href === '/'
@@ -48,7 +50,7 @@ export default function Navbar() {
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={`text-[15px] font-medium pb-1 border-b-2 transition ${
+                  className={`text-sm font-medium pb-1 border-b-2 transition ${
                     isActive
                       ? 'text-[#3C0258] border-[#642D92]'
                       : 'text-[#333333] border-transparent hover:text-[#642D92] hover:border-[#DEBFFF]'
@@ -59,10 +61,18 @@ export default function Navbar() {
               )
             })}
 
-            {/* Soft Lavender Button */}
+            <a
+              href={DONATE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-4 py-2 text-sm font-semibold text-[#3C0258] border border-[#3C0258]/40 hover:bg-[#F9F7FC] rounded-sm transition"
+            >
+              Donate
+            </a>
+
             <Link
               href="/login"
-              className="ml-2 px-5 py-2.5 bg-[#DEBFFF] hover:bg-[#cfa4fa] text-[#3C0258] text-sm font-semibold rounded-sm transition"
+              className="px-5 py-2.5 bg-[#DEBFFF] hover:bg-[#cfa4fa] text-[#3C0258] text-sm font-semibold rounded-sm transition"
             >
               Member Login
             </Link>
@@ -74,7 +84,7 @@ export default function Navbar() {
             onClick={() => setMobileOpen(!mobileOpen)}
             aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={mobileOpen}
-            className="md:hidden p-2 text-[#333333] hover:bg-gray-100 transition cursor-pointer"
+            className="md:hidden p-2 text-[#3C0258] hover:bg-[#F9F7FC] rounded-sm transition cursor-pointer"
           >
             {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </button>
@@ -105,10 +115,21 @@ export default function Navbar() {
               </Link>
             )
           })}
+
+          <a
+            href={DONATE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => setMobileOpen(false)}
+            className="mt-3 block w-full text-center px-5 py-3 border border-[#3C0258]/40 text-[#3C0258] hover:bg-[#F9F7FC] text-base font-semibold rounded-sm transition"
+          >
+            Donate
+          </a>
+
           <Link
             href="/login"
             onClick={() => setMobileOpen(false)}
-            className="mt-4 block w-full text-center px-5 py-3 bg-[#DEBFFF] hover:bg-[#cfa4fa] text-[#3C0258] text-base font-semibold transition"
+            className="mt-2 block w-full text-center px-5 py-3 bg-[#DEBFFF] hover:bg-[#cfa4fa] text-[#3C0258] text-base font-semibold rounded-sm transition"
           >
             Member Login
           </Link>

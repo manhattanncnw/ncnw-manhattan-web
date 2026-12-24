@@ -1,5 +1,8 @@
 import Link from 'next/link'
 
+const DONATE_URL =
+  'https://www.paypal.com/donate/?cmd=_s-xclick&hosted_button_id=3Z78QH53THSLG&ssrt=1798129639128'
+
 export default function Footer() {
   return (
     <footer className="bg-[#1C1C1C] text-white">
@@ -31,7 +34,7 @@ export default function Footer() {
               </li>
               <li>
                 <Link href="/programs" className="hover:text-[#DEBFFF] transition">
-                  Committees &amp; Initiatives
+                  Programs
                 </Link>
               </li>
               <li>
@@ -43,6 +46,16 @@ export default function Footer() {
                 <Link href="/membership" className="hover:text-[#DEBFFF] transition">
                   Join the Manhattan Section
                 </Link>
+              </li>
+              <li>
+                <a
+                  href={DONATE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[#DEBFFF] hover:underline font-semibold transition"
+                >
+                  Donate to the Section
+                </a>
               </li>
               <li>
                 <Link href="/login" className="hover:text-[#DEBFFF] transition">
