@@ -68,9 +68,10 @@ async function DashboardContent() {
     'Annual Member'
 
   const isFinancial =
-    profile?.is_financial ??
-    profile?.membership_status?.toLowerCase() === 'active' ??
-    true
+  profile?.is_financial ??
+  (profile?.membership_status
+    ? profile.membership_status.toLowerCase() === 'active'
+    : true)
 
   // Build dynamic role & membership badges
   const badges: { label: string; style: string }[] = []
