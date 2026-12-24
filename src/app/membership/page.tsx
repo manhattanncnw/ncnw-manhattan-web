@@ -182,6 +182,29 @@ export default function MembershipPage() {
               </div>
             ))}
           </div>
+
+          {/* Life / Legacy Life & National Levels Note */}
+          <div className="bg-white/90 border border-[#3C0258]/20 rounded-sm p-6 text-center text-base text-[#333333]">
+            For more information about our various national membership levels, please
+            visit our{' '}
+            <a
+              href="https://ncnw.org/membership/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-[#3C0258] underline hover:text-[#642D92]"
+            >
+              national website
+            </a>
+            . If you are interested in becoming a Life or Legacy Life member, please
+            email us at{' '}
+            <a
+              href="mailto:2ndvpmmanhattanncnw@gmail.com"
+              className="font-semibold text-[#3C0258] underline hover:text-[#642D92]"
+            >
+              2ndvpmmanhattanncnw@gmail.com
+            </a>
+            .
+          </div>
         </div>
       </section>
 
