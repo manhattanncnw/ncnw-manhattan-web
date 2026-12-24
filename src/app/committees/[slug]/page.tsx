@@ -14,6 +14,12 @@ interface CommitteeEvent {
   committees: { name: string } | null
 }
 
+export function generateStaticParams() {
+  return COMMITTEES.map((committee) => ({
+    slug: committee.slug,
+  }))
+}
+
 async function CommitteeEvents({ committeeName }: { committeeName: string }) {
   const supabase = await createClient()
 
