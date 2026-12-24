@@ -41,21 +41,21 @@ const sectionInitiatives = [
     category: 'Program Subcommittee',
     description:
       'Dedicated to health equity, wellness education, and trusted neighborhood outreach across Harlem and Upper Manhattan.',
-    href: '/committees',
+    href: '/programs',
   },
   {
     title: 'YACA Initiatives',
     category: 'Youth & Collegiate',
     description:
       'Supporting youth, young adults, and collegiate members through leadership development and service.',
-    href: '/committees',
+    href: '/programs',
   },
   {
     title: 'Community Service',
     category: 'Monthly Outreach',
     description:
       'Hands-on volunteer drives, advocacy efforts, and partnerships addressing local community needs.',
-    href: '/committees',
+    href: '/programs',
   },
 ]
 
@@ -213,7 +213,7 @@ export default function HomePage() {
               </h2>
             </div>
             <Link
-              href="/committees"
+              href="/programs"
               className="text-sm font-semibold text-[#3C0258] hover:underline"
             >
               View All Programs &rarr;

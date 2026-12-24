@@ -2,7 +2,7 @@ import { Suspense } from 'react'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
-import { COMMITTEES } from '@/lib/committees'
+import { PROGRAMS } from '@/lib/committees'
 
 interface ProgramEvent {
   id: string
@@ -15,7 +15,7 @@ interface ProgramEvent {
 }
 
 export function generateStaticParams() {
-  return COMMITTEES.map((program) => ({
+  return PROGRAMS.map((program) => ({
     slug: program.slug,
   }))
 }
@@ -103,7 +103,7 @@ export default async function ProgramDetailPage({
   params: Promise<{ slug: string }>
 }) {
   const { slug } = await params
-  const program = COMMITTEES.find((item) => item.slug === slug)
+  const program = PROGRAMS.find((item) => item.slug === slug)
 
   if (!program) {
     notFound()
@@ -115,14 +115,11 @@ export default async function ProgramDetailPage({
       <section className="bg-[#1C1C1C] text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 space-y-4">
           <Link
-            href="/committees"
+            href="/programs"
             className="inline-block text-sm font-semibold text-[#DEBFFF] hover:underline"
           >
             &larr; Back to All Programs
           </Link>
-          <p className="text-xs font-semibold uppercase tracking-widest text-[#DEBFFF]">
-            {program.type}
-          </p>
           <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-white">
             {program.name}
           </h1>

@@ -68,7 +68,7 @@ export default function AboutPage() {
               Executive Committee
             </h2>
             <Link
-              href="/committees"
+              href="/programs"
               className="text-sm font-semibold text-[#3C0258] hover:underline"
             >
               View Programs &rarr;

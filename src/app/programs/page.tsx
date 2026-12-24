@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { COMMITTEES } from '@/lib/committees'
+import { PROGRAMS } from '@/lib/committees'
 
 export default function ProgramsPage() {
   return (
@@ -22,10 +22,10 @@ export default function ProgramsPage() {
       <section className="bg-[#BF97F0] border-y border-[#3C0258]/15 py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-wrap gap-6">
-            {COMMITTEES.map((program) => (
+            {PROGRAMS.map((program) => (
               <Link
                 key={program.slug}
-                href={`/committees/${program.slug}`}
+                href={`/programs/${program.slug}`}
                 className="flex flex-col justify-between w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] bg-white border border-transparent hover:border-[#3C0258] rounded-sm overflow-hidden transition group"
               >
                 {/* Photo Placeholder */}
@@ -38,9 +38,6 @@ export default function ProgramsPage() {
                 {/* Card Content */}
                 <div className="p-6 flex flex-col flex-1 justify-between space-y-4">
                   <div className="space-y-2">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-[#642D92]">
-                      {program.type}
-                    </p>
                     <h2 className="text-xl font-bold text-[#18191A] group-hover:text-[#3C0258] transition">
                       {program.name}
                     </h2>
