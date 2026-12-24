@@ -12,4 +12,4 @@ Application features, UI/UX components, and system integrations are contributed 
 ## 3. Issue & Milestone Tracking
 - **`owner:ncnw-infra`**: Institutional infrastructure, database provisioning, DNS cutover, and governance documentation (`manhattanncnw`).
 - **`owner: tanesha-dev`**: Full-stack software engineering features and Pull Requests (`tef3573`).
-EOF
+
