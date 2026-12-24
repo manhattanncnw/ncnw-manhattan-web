@@ -1,70 +1,70 @@
-export interface CommitteeItem {
+export interface ProgramItem {
   slug: string
   name: string
-  type: 'Standing Committee' | 'Subcommittee' | 'Initiative'
+  type: 'Program'
   summary: string
 }
 
-// Placeholder list — update names, types, and descriptions anytime
-export const COMMITTEES: CommitteeItem[] = [
+// Placeholder list — update names and descriptions anytime
+export const COMMITTEES: ProgramItem[] = [
   {
     slug: 'program',
-    name: 'Program Committee',
-    type: 'Standing Committee',
+    name: 'Core Programs',
+    type: 'Program',
     summary: 'Plans and coordinates section-wide educational, cultural, and community programs.',
   },
   {
     slug: 'good-health-wins',
     name: 'Good Health WINS',
-    type: 'Subcommittee',
+    type: 'Program',
     summary: 'Advances health equity, wellness education, and neighborhood outreach.',
   },
   {
     slug: 'membership',
-    name: 'Membership Committee',
-    type: 'Standing Committee',
+    name: 'Membership',
+    type: 'Program',
     summary: 'Leads recruitment, onboarding, recognition, and member retention.',
   },
   {
     slug: 'community-service',
     name: 'Community Service',
-    type: 'Standing Committee',
+    type: 'Program',
     summary: 'Organizes hands-on volunteer drives and local neighborhood partnerships.',
   },
   {
     slug: 'yaca',
     name: 'YACA (Youth & Collegiate)',
-    type: 'Subcommittee',
+    type: 'Program',
     summary: 'Supports youth, young adults, and collegiate members through leadership and service.',
   },
   {
     slug: 'fundraising',
     name: 'Fundraising & Finance',
-    type: 'Standing Committee',
+    type: 'Program',
     summary: 'Coordinates fundraising initiatives and financial stewardship for the section.',
   },
   {
     slug: 'hospitality',
     name: 'Hospitality',
-    type: 'Standing Committee',
+    type: 'Program',
     summary: 'Welcomes members, guests, and partners at meetings and section events.',
   },
   {
     slug: 'social-media-tech',
     name: 'Website & Social Media',
-    type: 'Standing Committee',
+    type: 'Program',
     summary: 'Manages the section website, digital communications, and member portal.',
   },
   {
     slug: 'public-relations',
     name: 'Public Relations & Advocacy',
-    type: 'Standing Committee',
+    type: 'Program',
     summary: 'Amplifies section initiatives, civic engagement, and community advocacy.',
   },
   {
     slug: 'historian-archives',
     name: 'Historian & Archives',
-    type: 'Standing Committee',
+    type: 'Program',
     summary: 'Preserves Manhattan Section history, records, and milestones.',
   },
 ]

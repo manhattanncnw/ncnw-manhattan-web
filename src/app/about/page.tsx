@@ -71,7 +71,7 @@ export default function AboutPage() {
               href="/committees"
               className="text-sm font-semibold text-[#3C0258] hover:underline"
             >
-              View Committees &rarr;
+              View Programs &rarr;
             </Link>
           </div>
 

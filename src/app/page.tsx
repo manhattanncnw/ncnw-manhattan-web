@@ -216,7 +216,7 @@ export default function HomePage() {
               href="/committees"
               className="text-sm font-semibold text-[#3C0258] hover:underline"
             >
-              View All Committees &rarr;
+              View All Programs &rarr;
             </Link>
           </div>
 

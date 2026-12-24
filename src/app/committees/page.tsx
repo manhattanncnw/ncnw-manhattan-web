@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { COMMITTEES } from '@/lib/committees'
 
-export default function CommitteesPage() {
+export default function ProgramsPage() {
   return (
     <main className="bg-white text-[#333333]">
       {/* 1. Charcoal Header Banner */}
@@ -9,23 +9,23 @@ export default function CommitteesPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
           <div className="max-w-3xl space-y-4">
             <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-white">
-              Committees &amp; Subcommittees
+              Programs
             </h1>
             <p className="text-lg text-[#B9B9B9]">
-              Select any committee below to view photos, details, and upcoming events.
+              Select any program below to view photos, details, and upcoming events.
             </p>
           </div>
         </div>
       </section>
 
-      {/* 2. Clickable Committee Flexbox Grid */}
+      {/* 2. Clickable Program Flexbox Grid */}
       <section className="bg-[#BF97F0] border-y border-[#3C0258]/15 py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-wrap gap-6">
-            {COMMITTEES.map((committee) => (
+            {COMMITTEES.map((program) => (
               <Link
-                key={committee.slug}
-                href={`/committees/${committee.slug}`}
+                key={program.slug}
+                href={`/committees/${program.slug}`}
                 className="flex flex-col justify-between w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] bg-white border border-transparent hover:border-[#3C0258] rounded-sm overflow-hidden transition group"
               >
                 {/* Photo Placeholder */}
@@ -39,13 +39,13 @@ export default function CommitteesPage() {
                 <div className="p-6 flex flex-col flex-1 justify-between space-y-4">
                   <div className="space-y-2">
                     <p className="text-xs font-semibold uppercase tracking-wider text-[#642D92]">
-                      {committee.type}
+                      {program.type}
                     </p>
                     <h2 className="text-xl font-bold text-[#18191A] group-hover:text-[#3C0258] transition">
-                      {committee.name}
+                      {program.name}
                     </h2>
                     <p className="text-sm text-[#555555] leading-relaxed">
-                      {committee.summary}
+                      {program.summary}
                     </p>
                   </div>
 
@@ -63,7 +63,7 @@ export default function CommitteesPage() {
       <section className="bg-[#3C0258] text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 flex flex-col sm:flex-row items-center justify-between gap-6">
           <div className="space-y-2 text-center sm:text-left">
-            <h2 className="text-2xl sm:text-3xl font-bold">Want to Join a Committee?</h2>
+            <h2 className="text-2xl sm:text-3xl font-bold">Want to Join a Program?</h2>
             <p className="text-[#DEBFFF] text-base">
               Become a member of the NCNW Manhattan Section to get involved.
             </p>

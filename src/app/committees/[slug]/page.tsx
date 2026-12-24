@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { COMMITTEES } from '@/lib/committees'
 
-interface CommitteeEvent {
+interface ProgramEvent {
   id: string
   title: string
   description: string
@@ -15,12 +15,12 @@ interface CommitteeEvent {
 }
 
 export function generateStaticParams() {
-  return COMMITTEES.map((committee) => ({
-    slug: committee.slug,
+  return COMMITTEES.map((program) => ({
+    slug: program.slug,
   }))
 }
 
-async function CommitteeEvents({ committeeName }: { committeeName: string }) {
+async function ProgramEvents({ programName }: { programName: string }) {
   const supabase = await createClient()
 
   const { data: events } = await supabase
@@ -31,10 +31,10 @@ async function CommitteeEvents({ committeeName }: { committeeName: string }) {
     .eq('status', 'published')
     .order('event_date', { ascending: true })
 
-  const matchingEvents = ((events as CommitteeEvent[] | null) ?? []).filter(
+  const matchingEvents = ((events as ProgramEvent[] | null) ?? []).filter(
     (event) =>
-      event.committees?.name?.toLowerCase().includes(committeeName.toLowerCase()) ||
-      committeeName.toLowerCase().includes(event.committees?.name?.toLowerCase() ?? '___')
+      event.committees?.name?.toLowerCase().includes(programName.toLowerCase()) ||
+      programName.toLowerCase().includes(event.committees?.name?.toLowerCase() ?? '___')
   )
 
   if (matchingEvents.length === 0) {
@@ -97,15 +97,15 @@ async function CommitteeEvents({ committeeName }: { committeeName: string }) {
   )
 }
 
-export default async function CommitteeDetailPage({
+export default async function ProgramDetailPage({
   params,
 }: {
   params: Promise<{ slug: string }>
 }) {
   const { slug } = await params
-  const committee = COMMITTEES.find((item) => item.slug === slug)
+  const program = COMMITTEES.find((item) => item.slug === slug)
 
-  if (!committee) {
+  if (!program) {
     notFound()
   }
 
@@ -118,15 +118,15 @@ export default async function CommitteeDetailPage({
             href="/committees"
             className="inline-block text-sm font-semibold text-[#DEBFFF] hover:underline"
           >
-            &larr; Back to All Committees
+            &larr; Back to All Programs
           </Link>
           <p className="text-xs font-semibold uppercase tracking-widest text-[#DEBFFF]">
-            {committee.type}
+            {program.type}
           </p>
           <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-white">
-            {committee.name}
+            {program.name}
           </h1>
-          <p className="text-lg text-[#B9B9B9] max-w-2xl">{committee.summary}</p>
+          <p className="text-lg text-[#B9B9B9] max-w-2xl">{program.summary}</p>
         </div>
       </section>
 
@@ -149,18 +149,18 @@ export default async function CommitteeDetailPage({
         </div>
       </section>
 
-      {/* 3. Committee Events */}
+      {/* 3. Program Events */}
       <section className="bg-[#F9F7FC] border-t border-gray-200 py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
           <h2 className="text-2xl sm:text-3xl font-bold text-[#18191A]">
-            Upcoming {committee.name} Events
+            Upcoming {program.name} Events
           </h2>
           <Suspense
             fallback={
               <div className="h-44 bg-white border border-gray-200 rounded-sm animate-pulse" />
             }
           >
-            <CommitteeEvents committeeName={committee.name} />
+            <ProgramEvents programName={program.name} />
           </Suspense>
         </div>
       </section>
