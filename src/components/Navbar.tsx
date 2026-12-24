@@ -65,7 +65,7 @@ export default function Navbar() {
               href={DONATE_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="px-4 py-2 text-sm font-semibold text-[#3C0258] border border-[#3C0258]/40 hover:bg-[#F9F7FC] rounded-sm transition"
+              className="px-5 py-2.5 bg-[#DEBFFF] hover:bg-[#cfa4fa] text-[#3C0258] text-sm font-semibold rounded-sm transition"
             >
               Donate
             </a>
@@ -121,7 +121,7 @@ export default function Navbar() {
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => setMobileOpen(false)}
-            className="mt-3 block w-full text-center px-5 py-3 border border-[#3C0258]/40 text-[#3C0258] hover:bg-[#F9F7FC] text-base font-semibold rounded-sm transition"
+            className="mt-3 block w-full text-center px-5 py-3 bg-[#DEBFFF] hover:bg-[#cfa4fa] text-[#3C0258] text-base font-semibold rounded-sm transition"
           >
             Donate
           </a>
