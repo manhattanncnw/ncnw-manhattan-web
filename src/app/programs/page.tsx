@@ -3,7 +3,7 @@ import { PROGRAMS } from '@/lib/committees'
 
 export default function ProgramsPage() {
   return (
-    <main className="bg-white text-[#333333]">
+    <main className="flex-1 flex flex-col bg-white text-[#333333]">
       {/* 1. Charcoal Header Banner */}
       <section className="bg-[#1C1C1C] text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
@@ -57,7 +57,7 @@ export default function ProgramsPage() {
       </section>
 
       {/* 3. Public Events Callout */}
-      <section className="bg-[#3C0258] text-white">
+      <section className="mt-auto bg-[#3C0258] text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 flex flex-col sm:flex-row items-center justify-between gap-6">
           <div className="space-y-2 text-center sm:text-left">
             <h2 className="text-2xl sm:text-3xl font-bold">Want to attend an event?</h2>
