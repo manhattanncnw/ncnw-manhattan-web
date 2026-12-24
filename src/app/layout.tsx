@@ -15,7 +15,7 @@ const geistMono = Geist_Mono({
 })
 
 export const metadata: Metadata = {
-  title: 'NCNW Manhattan Section | Chartered November 1953',
+  title: 'NCNW Manhattan Section',
   description:
     'Official website of the National Council of Negro Women, Inc. — Manhattan Section. Empowering women of African descent, their families, and communities.',
 }

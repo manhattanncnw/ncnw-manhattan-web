@@ -24,17 +24,19 @@ export default function Navbar() {
     <header className="sticky top-0 z-50 w-full bg-white border-b border-gray-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-20">
-          {/* Brand Wordmark */}
+          {/* Brand Logo + Name */}
           <Link
             href="/"
-            className="flex flex-col leading-tight"
+            className="flex items-center gap-3 shrink-0"
             onClick={() => setMobileOpen(false)}
           >
-            <span className="text-xl sm:text-2xl font-bold text-[#3C0258] tracking-tight">
+            <img
+              src="/manhattan-logo.png"
+              alt="NCNW Manhattan Section logo"
+              className="h-10 w-auto object-contain"
+            />
+            <span className="text-lg sm:text-xl font-bold text-[#3C0258] tracking-tight">
               NCNW Manhattan Section
-            </span>
-            <span className="text-[11px] uppercase tracking-[0.14em] text-[#642D92] font-medium">
-              Chartered November 1953
             </span>
           </Link>
 

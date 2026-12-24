@@ -14,7 +14,6 @@ export default function Footer() {
               NCNW Manhattan Section
             </h2>
             <p className="text-xs uppercase tracking-wider text-[#DEBFFF]">
-              Chartered November 1953
             </p>
             <p className="text-sm text-[#B9B9B9] leading-relaxed max-w-sm">
               National Council of Negro Women, Inc. is an organization of organizations
