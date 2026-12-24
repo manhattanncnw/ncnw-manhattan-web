@@ -30,7 +30,7 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/committees" className="hover:text-[#DEBFFF] transition">
+                <Link href="/programs" className="hover:text-[#DEBFFF] transition">
                   Committees &amp; Initiatives
                 </Link>
               </li>
