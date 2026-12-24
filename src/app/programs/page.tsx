@@ -56,20 +56,20 @@ export default function ProgramsPage() {
         </div>
       </section>
 
-      {/* 3. Membership Callout */}
+      {/* 3. Public Events Callout */}
       <section className="bg-[#3C0258] text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 flex flex-col sm:flex-row items-center justify-between gap-6">
           <div className="space-y-2 text-center sm:text-left">
-            <h2 className="text-2xl sm:text-3xl font-bold">Want to Join a Program?</h2>
+            <h2 className="text-2xl sm:text-3xl font-bold">Want to attend an event?</h2>
             <p className="text-[#DEBFFF] text-base">
-              Become a member of the NCNW Manhattan Section to get involved.
+              Check the event calendar!
             </p>
           </div>
           <Link
-            href="/membership"
+            href="/events"
             className="shrink-0 px-7 py-3.5 bg-[#DEBFFF] hover:bg-[#cfa4fa] text-[#3C0258] font-semibold text-base rounded-sm transition"
           >
-            Become a Member
+            View Events Calendar
           </Link>
         </div>
       </section>
