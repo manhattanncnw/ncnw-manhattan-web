@@ -1,8 +1,23 @@
 'use client'
 
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Calendar, CheckCircle2, MapPin, Plus, Trash2, Users } from 'lucide-react'
+import {
+  Calendar as CalendarIcon,
+  CalendarPlus,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  ExternalLink,
+  LayoutGrid,
+  List,
+  MapPin,
+  Plus,
+  Trash2,
+  Users,
+  X,
+} from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 
 export interface CalendarEvent {
@@ -47,15 +62,16 @@ const COMMITTEE_OPTIONS = [
   'YACA',
 ]
 
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+
 function getNthWeekdayLabel(dateStr: string) {
   if (!dateStr) return 'Every month on this weekday'
   const d = new Date(dateStr)
   if (Number.isNaN(d.getTime())) return 'Every month on this weekday'
-  const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
   const nth = Math.floor((d.getDate() - 1) / 7) + 1
   const suffix =
     nth === 1 ? '1st' : nth === 2 ? '2nd' : nth === 3 ? '3rd' : `${nth}th`
-  return `Every month on the ${suffix} ${dayNames[d.getDay()]}`
+  return `Every month on the ${suffix} ${WEEKDAYS[d.getDay()]}`
 }
 
 function generateOccurrences(
@@ -68,11 +84,10 @@ function generateOccurrences(
 
   const dates: Date[] = []
   const targetWeekday = base.getDay()
-  const targetNth = Math.floor((base.getDate() - 1) / 7) + 1 // 1..5
+  const targetNth = Math.floor((base.getDate() - 1) / 7) + 1
 
   for (let i = 0; i < count; i++) {
     const next = new Date(base.getTime())
-
     if (recurrence === 'weekly') {
       next.setDate(base.getDate() + i * 7)
     } else if (recurrence === 'biweekly') {
@@ -82,19 +97,73 @@ function generateOccurrences(
     } else if (recurrence === 'monthly_nth_weekday') {
       next.setDate(1)
       next.setMonth(base.getMonth() + i)
-      // Find the first occurrence of targetWeekday in that month
       const diff = (targetWeekday - next.getDay() + 7) % 7
       next.setDate(1 + diff + (targetNth - 1) * 7)
-      // Keep original time
       next.setHours(base.getHours(), base.getMinutes(), base.getSeconds(), 0)
     } else if (recurrence === 'yearly') {
       next.setFullYear(base.getFullYear() + i)
     }
-
     dates.push(next)
   }
 
   return dates
+}
+
+function formatGoogleDate(iso: string) {
+  return new Date(iso).toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z'
+}
+
+function getGoogleCalendarUrl(event: CalendarEvent) {
+  const start = formatGoogleDate(event.event_date)
+  const end = formatGoogleDate(
+    new Date(new Date(event.event_date).getTime() + 90 * 60 * 1000).toISOString()
+  )
+  const params = new URLSearchParams({
+    action: 'TEMPLATE',
+    text: event.title,
+    dates: `${start}/${end}`,
+    details: event.description || '',
+    location: event.location || '',
+  })
+  return `https://calendar.google.com/calendar/render?${params.toString()}`
+}
+
+function downloadSingleIcs(event: CalendarEvent) {
+  const start = formatGoogleDate(event.event_date)
+  const end = formatGoogleDate(
+    new Date(new Date(event.event_date).getTime() + 90 * 60 * 1000).toISOString()
+  )
+  const ics = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//NCNW Manhattan Section//Member Calendar//EN',
+    'BEGIN:VEVENT',
+    `UID:${event.id}@manhattanncnw.org`,
+    `DTSTART:${start}`,
+    `DTEND:${end}`,
+    `SUMMARY:${event.title}`,
+    event.location ? `LOCATION:${event.location}` : '',
+    event.description ? `DESCRIPTION:${event.description.replace(/\r?\n/g, '\\n')}` : '',
+    'END:VEVENT',
+    'END:VCALENDAR',
+  ]
+    .filter(Boolean)
+    .join('\r\n')
+
+  const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = `${event.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.ics`
+  a.click()
+  URL.revokeObjectURL(url)
+}
+
+function toDateKey(d: Date) {
+  const y = d.getFullYear()
+  const m = String(d.getMonth() + 1).padStart(2, '0')
+  const day = String(d.getDate()).padStart(2, '0')
+  return `${y}-${m}-${day}`
 }
 
 export default function MemberCalendarClient({
@@ -107,6 +176,17 @@ export default function MemberCalendarClient({
   const supabase = createClient()
 
   const [events, setEvents] = useState<CalendarEvent[]>(initialEvents)
+  const [viewMode, setViewMode] = useState<'month' | 'list'>('month')
+  const [currentMonth, setCurrentMonth] = useState(() => {
+    const firstEvent = initialEvents[0]
+    if (firstEvent) {
+      const d = new Date(firstEvent.event_date)
+      return new Date(d.getFullYear(), d.getMonth(), 1)
+    }
+    const now = new Date()
+    return new Date(now.getFullYear(), now.getMonth(), 1)
+  })
+  const [selectedEvent, setSelectedEvent] = useState<CalendarEvent | null>(null)
   const [showForm, setShowForm] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -126,6 +206,41 @@ export default function MemberCalendarClient({
   const [visibility, setVisibility] = useState<'members_only' | 'public'>('members_only')
   const [recurrence, setRecurrence] = useState<RecurrenceType>('none')
   const [occurrences, setOccurrences] = useState<number>(6)
+
+  const eventsByDay = useMemo(() => {
+    const map = new Map<string, CalendarEvent[]>()
+    for (const ev of events) {
+      const key = toDateKey(new Date(ev.event_date))
+      const existing = map.get(key) ?? []
+      existing.push(ev)
+      map.set(key, existing)
+    }
+    return map
+  }, [events])
+
+  const calendarDays = useMemo(() => {
+    const year = currentMonth.getFullYear()
+    const month = currentMonth.getMonth()
+    const firstDayOfMonth = new Date(year, month, 1)
+    const startOffset = firstDayOfMonth.getDay()
+    const startDate = new Date(year, month, 1 - startOffset)
+    const days: Date[] = []
+    for (let i = 0; i < 42; i++) {
+      const d = new Date(startDate)
+      d.setDate(startDate.getDate() + i)
+      days.push(d)
+    }
+    return days
+  }, [currentMonth])
+
+  function openCreateForDay(day: Date) {
+    if (!canAddEvents) return
+    const y = day.getFullYear()
+    const m = String(day.getMonth() + 1).padStart(2, '0')
+    const d = String(day.getDate()).padStart(2, '0')
+    setEventDate(`${y}-${m}-${d}T10:30`)
+    setShowForm(true)
+  }
 
   async function handleCreateEvent(e: React.FormEvent) {
     e.preventDefault()
@@ -213,38 +328,30 @@ export default function MemberCalendarClient({
       if (delError) {
         setError(delError.message)
       } else {
-        setEvents((prev) =>
-          prev.map((item) =>
-            item.id === event.id
-              ? {
-                  ...item,
-                  user_rsvped: false,
-                  rsvp_count: Math.max(0, item.rsvp_count - 1),
-                }
-              : item
-          )
-        )
+        const updated = {
+          ...event,
+          user_rsvped: false,
+          rsvp_count: Math.max(0, event.rsvp_count - 1),
+        }
+        setEvents((prev) => prev.map((i) => (i.id === event.id ? updated : i)))
+        if (selectedEvent?.id === event.id) setSelectedEvent(updated)
       }
     } else {
       const { error: upsertError } = await supabase.from('event_rsvps').upsert(
-        {
-          event_id: event.id,
-          user_id: userId,
-          status: 'going',
-        },
+        { event_id: event.id, user_id: userId, status: 'going' },
         { onConflict: 'event_id,user_id' }
       )
 
       if (upsertError) {
         setError(upsertError.message)
       } else {
-        setEvents((prev) =>
-          prev.map((item) =>
-            item.id === event.id
-              ? { ...item, user_rsvped: true, rsvp_count: item.rsvp_count + 1 }
-              : item
-          )
-        )
+        const updated = {
+          ...event,
+          user_rsvped: true,
+          rsvp_count: event.rsvp_count + 1,
+        }
+        setEvents((prev) => prev.map((i) => (i.id === event.id ? updated : i)))
+        if (selectedEvent?.id === event.id) setSelectedEvent(updated)
       }
     }
 
@@ -259,6 +366,7 @@ export default function MemberCalendarClient({
       return
     }
     setEvents((prev) => prev.filter((item) => item.id !== eventId))
+    if (selectedEvent?.id === eventId) setSelectedEvent(null)
   }
 
   function canDelete(event: CalendarEvent) {
@@ -273,15 +381,49 @@ export default function MemberCalendarClient({
     return false
   }
 
+  const todayKey = toDateKey(new Date())
+
   return (
-    <div className="space-y-8">
-      {/* Top Action Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <p className="text-sm text-[#555555]">
-          Showing <span className="font-semibold text-[#18191A]">{events.length}</span>{' '}
-          {events.length === 1 ? 'meeting / event' : 'meetings & events'} (including
-          members-only committee sessions).
-        </p>
+    <div className="space-y-6">
+      {/* Top Toolbar */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center gap-3">
+          {/* Month / List Toggle */}
+          <div className="inline-flex rounded-sm border border-gray-300 overflow-hidden bg-white">
+            <button
+              type="button"
+              onClick={() => setViewMode('month')}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold transition cursor-pointer ${
+                viewMode === 'month'
+                  ? 'bg-[#3C0258] text-white'
+                  : 'text-[#333333] hover:bg-gray-50'
+              }`}
+            >
+              <LayoutGrid className="w-3.5 h-3.5" />
+              Month
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('list')}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold transition cursor-pointer ${
+                viewMode === 'list'
+                  ? 'bg-[#3C0258] text-white'
+                  : 'text-[#333333] hover:bg-gray-50'
+              }`}
+            >
+              <List className="w-3.5 h-3.5" />
+              List ({events.length})
+            </button>
+          </div>
+
+          <a
+            href="/api/calendar/feed"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#F9F7FC] border border-[#642D92]/30 hover:bg-[#DEBFFF]/40 text-[#3C0258] text-xs font-semibold rounded-sm transition"
+          >
+            <Download className="w-3.5 h-3.5" />
+            Download All (.ics)
+          </a>
+        </div>
 
         {canAddEvents && (
           <button
@@ -307,9 +449,18 @@ export default function MemberCalendarClient({
           onSubmit={handleCreateEvent}
           className="bg-[#F9F7FC] border-t-4 border-[#642D92] rounded-sm p-6 sm:p-8 space-y-5"
         >
-          <h2 className="text-xl font-bold text-[#3C0258]">
-            Add a Meeting or Event
-          </h2>
+          <div className="flex items-center justify-between">
+            <h2 className="text-xl font-bold text-[#3C0258]">
+              Add a Meeting or Event
+            </h2>
+            <button
+              type="button"
+              onClick={() => setShowForm(false)}
+              className="text-gray-500 hover:text-gray-800 cursor-pointer"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <div className="space-y-1.5">
@@ -339,7 +490,6 @@ export default function MemberCalendarClient({
               />
             </div>
 
-            {/* Recurrence Picker */}
             <div className="space-y-1.5">
               <label className="block text-sm font-semibold text-[#18191A]">
                 Repeat
@@ -469,18 +619,135 @@ export default function MemberCalendarClient({
         </form>
       )}
 
-      {/* Calendar Events List */}
-      {events.length === 0 ? (
-        <div className="border-2 border-dashed border-[#642D92]/30 bg-[#F9F7FC] rounded-sm p-12 text-center space-y-2">
-          <Calendar className="w-9 h-9 text-[#642D92]/70 mx-auto" />
-          <h3 className="text-xl font-bold text-[#3C0258]">No Meetings Scheduled Yet</h3>
-          <p className="text-sm text-[#555555] max-w-md mx-auto">
-            {canAddEvents
-              ? 'Click "Add Meeting / Event" above to schedule your first committee meeting.'
-              : 'Committee chairs will post upcoming meetings and events here.'}
-          </p>
+      {/* MONTH GRID VIEW */}
+      {viewMode === 'month' && (
+        <div className="bg-white border border-gray-200 rounded-sm overflow-hidden">
+          <div className="flex items-center justify-between px-4 sm:px-6 py-4 border-b border-gray-200 bg-[#F9F7FC]">
+            <h2 className="text-lg sm:text-xl font-bold text-[#3C0258]">
+              {currentMonth.toLocaleDateString('en-US', {
+                month: 'long',
+                year: 'numeric',
+              })}
+            </h2>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  const now = new Date()
+                  setCurrentMonth(new Date(now.getFullYear(), now.getMonth(), 1))
+                }}
+                className="px-3 py-1.5 text-xs font-semibold border border-gray-300 bg-white hover:bg-gray-50 text-[#333333] rounded-sm cursor-pointer"
+              >
+                Today
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  setCurrentMonth(
+                    new Date(
+                      currentMonth.getFullYear(),
+                      currentMonth.getMonth() - 1,
+                      1
+                    )
+                  )
+                }
+                className="p-1.5 border border-gray-300 bg-white hover:bg-gray-50 rounded-sm cursor-pointer"
+                aria-label="Previous month"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  setCurrentMonth(
+                    new Date(
+                      currentMonth.getFullYear(),
+                      currentMonth.getMonth() + 1,
+                      1
+                    )
+                  )
+                }
+                className="p-1.5 border border-gray-300 bg-white hover:bg-gray-50 rounded-sm cursor-pointer"
+                aria-label="Next month"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-7 border-b border-gray-200 bg-gray-50">
+            {WEEKDAYS.map((day) => (
+              <div
+                key={day}
+                className="py-2 text-center text-[11px] font-semibold uppercase tracking-wider text-[#555555]"
+              >
+                {day}
+              </div>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-7 divide-x divide-y divide-gray-200">
+            {calendarDays.map((day) => {
+              const key = toDateKey(day)
+              const isCurrentMonth = day.getMonth() === currentMonth.getMonth()
+              const isToday = key === todayKey
+              const dayEvents = eventsByDay.get(key) ?? []
+
+              return (
+                <div
+                  key={key}
+                  onClick={() => openCreateForDay(day)}
+                  className={`min-h-[96px] sm:min-h-[118px] p-1.5 sm:p-2 transition ${
+                    isCurrentMonth ? 'bg-white' : 'bg-gray-50/70'
+                  } ${canAddEvents ? 'cursor-pointer hover:bg-[#F9F7FC]' : ''}`}
+                >
+                  <div className="flex items-center justify-between mb-1">
+                    <span
+                      className={`text-xs font-semibold w-6 h-6 inline-flex items-center justify-center rounded-full ${
+                        isToday
+                          ? 'bg-[#3C0258] text-white'
+                          : isCurrentMonth
+                            ? 'text-[#18191A]'
+                            : 'text-gray-400'
+                      }`}
+                    >
+                      {day.getDate()}
+                    </span>
+                  </div>
+
+                  <div className="space-y-1">
+                    {dayEvents.map((ev) => (
+                      <button
+                        key={ev.id}
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          setSelectedEvent(ev)
+                        }}
+                        className={`w-full text-left text-[11px] font-semibold px-1.5 py-1 rounded-sm truncate transition cursor-pointer ${
+                          ev.visibility === 'public'
+                            ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
+                            : 'bg-[#DEBFFF]/70 text-[#3C0258] hover:bg-[#DEBFFF]'
+                        }`}
+                        title={ev.title}
+                      >
+                        {new Date(ev.event_date).toLocaleTimeString('en-US', {
+                          hour: 'numeric',
+                          minute: '2-digit',
+                        })}{' '}
+                        {ev.title}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )
+            })}
+          </div>
         </div>
-      ) : (
+      )}
+
+      {/* LIST VIEW */}
+      {viewMode === 'list' && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {events.map((event) => {
             const dateObj = new Date(event.event_date)
@@ -498,7 +765,7 @@ export default function MemberCalendarClient({
             return (
               <article
                 key={event.id}
-                className="bg-white border border-gray-200 rounded-sm p-6 flex flex-col justify-between space-y-5"
+                className="bg-white border border-gray-200 rounded-sm p-6 flex flex-col justify-between space-y-4"
               >
                 <div className="space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -515,21 +782,17 @@ export default function MemberCalendarClient({
                       {event.visibility === 'public' ? 'Public' : 'Members Only'}
                     </span>
                   </div>
-
                   <h3 className="text-lg font-bold text-[#18191A]">{event.title}</h3>
-
                   <p className="text-sm font-medium text-[#3C0258] flex items-center gap-2">
-                    <Calendar className="w-4 h-4 shrink-0" />
+                    <CalendarIcon className="w-4 h-4 shrink-0" />
                     {formattedDate} &middot; {formattedTime}
                   </p>
-
                   {event.location && (
                     <p className="text-sm text-[#555555] flex items-start gap-2">
                       <MapPin className="w-4 h-4 shrink-0 mt-0.5 text-[#642D92]" />
                       <span className="break-words">{event.location}</span>
                     </p>
                   )}
-
                   {event.description && (
                     <p className="text-sm text-[#555555] leading-relaxed">
                       {event.description}
@@ -537,13 +800,12 @@ export default function MemberCalendarClient({
                   )}
                 </div>
 
-                <div className="pt-4 border-t border-gray-100 space-y-3">
+                <div className="pt-4 border-t border-gray-100 space-y-2.5">
                   <div className="flex items-center justify-between text-xs text-[#555555]">
                     <span className="flex items-center gap-1.5 font-medium">
                       <Users className="w-4 h-4 text-[#642D92]" />
                       {event.rsvp_count} going
                     </span>
-
                     {canDelete(event) && (
                       <button
                         type="button"
@@ -560,7 +822,7 @@ export default function MemberCalendarClient({
                     type="button"
                     disabled={togglingId === event.id}
                     onClick={() => handleToggleRsvp(event)}
-                    className={`w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 text-sm font-semibold rounded-sm transition cursor-pointer disabled:opacity-60 ${
+                    className={`w-full inline-flex items-center justify-center gap-2 py-2 px-4 text-sm font-semibold rounded-sm transition cursor-pointer disabled:opacity-60 ${
                       event.user_rsvped
                         ? 'bg-[#3C0258] text-white hover:bg-[#642D92]'
                         : 'bg-[#DEBFFF] text-[#3C0258] hover:bg-[#cfa4fa]'
@@ -573,10 +835,157 @@ export default function MemberCalendarClient({
                         ? 'Going (Cancel RSVP)'
                         : 'RSVP — Going'}
                   </button>
+
+                  <div className="flex gap-2">
+                    <a
+                      href={getGoogleCalendarUrl(event)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 px-2.5 border border-gray-300 hover:bg-gray-50 text-xs font-semibold text-[#333333] rounded-sm"
+                    >
+                      <CalendarPlus className="w-3.5 h-3.5" />
+                      Google Cal
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => downloadSingleIcs(event)}
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 px-2.5 border border-gray-300 hover:bg-gray-50 text-xs font-semibold text-[#333333] rounded-sm cursor-pointer"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      .ics
+                    </button>
+                  </div>
                 </div>
               </article>
             )
           })}
+        </div>
+      )}
+
+      {/* EVENT DETAIL MODAL (when clicking an event pill on the Month Grid) */}
+      {selectedEvent && (
+        <div
+          className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
+          onClick={() => setSelectedEvent(null)}
+        >
+          <div
+            className="bg-white rounded-sm max-w-lg w-full p-6 space-y-5 shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div className="space-y-2">
+                <div className="flex items-center gap-2">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-sm bg-[#F9F7FC] text-[#642D92]">
+                    {selectedEvent.committee_name || 'Section-Wide'}
+                  </span>
+                  <span
+                    className={`text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-sm ${
+                      selectedEvent.visibility === 'public'
+                        ? 'bg-emerald-50 text-emerald-700'
+                        : 'bg-[#DEBFFF]/50 text-[#3C0258]'
+                    }`}
+                  >
+                    {selectedEvent.visibility === 'public' ? 'Public' : 'Members Only'}
+                  </span>
+                </div>
+                <h3 className="text-xl font-bold text-[#18191A]">
+                  {selectedEvent.title}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedEvent(null)}
+                className="text-gray-400 hover:text-gray-700 cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="space-y-2.5 text-sm text-[#333333]">
+              <p className="flex items-center gap-2 font-medium text-[#3C0258]">
+                <CalendarIcon className="w-4 h-4 shrink-0" />
+                {new Date(selectedEvent.event_date).toLocaleDateString('en-US', {
+                  weekday: 'long',
+                  month: 'long',
+                  day: 'numeric',
+                  year: 'numeric',
+                })}{' '}
+                &middot;{' '}
+                {new Date(selectedEvent.event_date).toLocaleTimeString('en-US', {
+                  hour: 'numeric',
+                  minute: '2-digit',
+                })}
+              </p>
+              {selectedEvent.location && (
+                <p className="flex items-start gap-2 text-[#555555]">
+                  <MapPin className="w-4 h-4 shrink-0 mt-0.5 text-[#642D92]" />
+                  <span>{selectedEvent.location}</span>
+                </p>
+              )}
+              {selectedEvent.description && (
+                <p className="text-[#555555] leading-relaxed pt-1">
+                  {selectedEvent.description}
+                </p>
+              )}
+            </div>
+
+            <div className="pt-4 border-t border-gray-200 space-y-3">
+              <div className="flex items-center justify-between text-xs text-[#555555]">
+                <span className="flex items-center gap-1.5 font-medium">
+                  <Users className="w-4 h-4 text-[#642D92]" />
+                  {selectedEvent.rsvp_count} going
+                </span>
+                {canDelete(selectedEvent) && (
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteEvent(selectedEvent.id)}
+                    className="inline-flex items-center gap-1 text-red-600 hover:underline font-medium cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    Delete Event
+                  </button>
+                )}
+              </div>
+
+              <button
+                type="button"
+                disabled={togglingId === selectedEvent.id}
+                onClick={() => handleToggleRsvp(selectedEvent)}
+                className={`w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 text-sm font-semibold rounded-sm transition cursor-pointer disabled:opacity-60 ${
+                  selectedEvent.user_rsvped
+                    ? 'bg-[#3C0258] text-white hover:bg-[#642D92]'
+                    : 'bg-[#DEBFFF] text-[#3C0258] hover:bg-[#cfa4fa]'
+                }`}
+              >
+                {selectedEvent.user_rsvped && <CheckCircle2 className="w-4 h-4" />}
+                {togglingId === selectedEvent.id
+                  ? 'Updating...'
+                  : selectedEvent.user_rsvped
+                    ? 'Going (Cancel RSVP)'
+                    : 'RSVP — Going'}
+              </button>
+
+              <div className="flex gap-2">
+                <a
+                  href={getGoogleCalendarUrl(selectedEvent)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 border border-gray-300 hover:bg-gray-50 text-xs font-semibold text-[#333333] rounded-sm"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" />
+                  Add to Google Calendar
+                </a>
+                <button
+                  type="button"
+                  onClick={() => downloadSingleIcs(selectedEvent)}
+                  className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 border border-gray-300 hover:bg-gray-50 text-xs font-semibold text-[#333333] rounded-sm cursor-pointer"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  Download .ics
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       )}
     </div>
