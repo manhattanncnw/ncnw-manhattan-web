@@ -13,6 +13,8 @@ import {
 import { createClient } from '@/lib/supabase/server'
 import SignOutButton from '@/components/SignOutButton'
 
+const SUPER_ADMIN_EMAILS = ['techmanhattanncnw@gmail.com']
+
 interface MemberProfile {
   full_name?: string | null
   email?: string | null
@@ -20,14 +22,7 @@ interface MemberProfile {
   membership_status?: string | null
   membership_tier?: string | null
   is_financial?: boolean | null
-  national_id?: string | null
   committee_name?: string | null
-}
-
-function formatBadgeLabel(value: string) {
-  return value
-    .replace(/[_-]+/g, ' ')
-    .replace(/\b\w/g, (char) => char.toUpperCase())
 }
 
 async function DashboardContent() {
@@ -40,7 +35,6 @@ async function DashboardContent() {
     redirect('/login')
   }
 
-  // Try to load extended profile row from Supabase; fall back cleanly to auth metadata
   const { data: profileRow } = await supabase
     .from('profiles')
     .select('*')
@@ -50,54 +44,65 @@ async function DashboardContent() {
   const profile = (profileRow as MemberProfile | null) ?? null
   const metadata = user.user_metadata ?? {}
 
+  const email = profile?.email || user.email || '—'
+  const isSuperAdmin =
+    SUPER_ADMIN_EMAILS.includes(email.toLowerCase()) ||
+    (profile?.role || '').toLowerCase() === 'super_admin'
+
   const fullName =
     profile?.full_name ||
     (metadata.full_name as string | undefined) ||
     (metadata.name as string | undefined) ||
-    user.email?.split('@')[0] ||
+    email.split('@')[0] ||
     'Member'
 
-  const email = profile?.email || user.email || '—'
-  const nationalId =
-    profile?.national_id || (metadata.national_id as string | undefined) || 'Not on file'
+  const role = isSuperAdmin
+    ? 'super_admin'
+    : (profile?.role || (metadata.role as string | undefined) || 'member').toLowerCase()
 
-  const role = (profile?.role || (metadata.role as string | undefined) || 'member').toLowerCase()
-  const membershipTier =
+  const membershipTier = (
     profile?.membership_tier ||
     (metadata.membership_tier as string | undefined) ||
-    'Annual Member'
+    ''
+  ).toLowerCase()
 
+  const committeeName =
+    profile?.committee_name || (metadata.committee_name as string | undefined) || null
+
+  // Anyone with login access has already been verified as financial both nationally & locally
   const isFinancial =
-  profile?.is_financial ??
-  (profile?.membership_status
-    ? profile.membership_status.toLowerCase() === 'active'
-    : true)
+    profile?.is_financial ??
+    (profile?.membership_status
+      ? profile.membership_status.toLowerCase() === 'active'
+      : true)
 
-  // Build dynamic role & membership badges
+  // Tags: ONLY Life Member / Legacy Life Member + the committee they are in
   const badges: { label: string; style: string }[] = []
 
-  if (role === 'admin' || role === 'section_admin' || role === 'super_admin') {
+  if (membershipTier.includes('legacy')) {
     badges.push({
-      label: 'Section Admin',
-      style: 'bg-[#3C0258] text-white',
+      label: 'Legacy Life Member',
+      style: 'bg-[#DEBFFF] text-[#3C0258]',
+    })
+  } else if (membershipTier.includes('life')) {
+    badges.push({
+      label: 'Life Member',
+      style: 'bg-[#DEBFFF] text-[#3C0258]',
     })
   }
-  if (role === 'chair' || role === 'committee_chair' || role === 'co_chair') {
+
+  if (committeeName) {
     badges.push({
-      label: profile?.committee_name ? `Chair · ${profile.committee_name}` : 'Chair',
+      label: committeeName,
       style: 'bg-[#642D92] text-white',
     })
   }
 
-  badges.push({
-    label: formatBadgeLabel(membershipTier),
-    style: 'bg-[#DEBFFF] text-[#3C0258]',
-  })
-
+  // Keep role checks under the hood to unlock CMS workspace tiles
   const isAdminOrChair =
+    isSuperAdmin ||
     role === 'admin' ||
     role === 'section_admin' ||
-    role === 'super_admin' ||
     role === 'chair' ||
     role === 'committee_chair' ||
     role === 'co_chair'
@@ -157,16 +162,18 @@ async function DashboardContent() {
             <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-white">
               Welcome, {fullName}
             </h1>
-            <div className="flex flex-wrap gap-2 pt-1">
-              {badges.map((badge) => (
-                <span
-                  key={badge.label}
-                  className={`inline-block text-xs font-semibold px-3 py-1 rounded-sm ${badge.style}`}
-                >
-                  {badge.label}
-                </span>
-              ))}
-            </div>
+            {badges.length > 0 && (
+              <div className="flex flex-wrap gap-2 pt-1">
+                {badges.map((badge) => (
+                  <span
+                    key={badge.label}
+                    className={`inline-block text-xs font-semibold px-3 py-1 rounded-sm ${badge.style}`}
+                  >
+                    {badge.label}
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
 
           <div className="shrink-0">
@@ -194,8 +201,10 @@ async function DashboardContent() {
                 <dd className="font-semibold text-[#18191A] text-right break-all">{email}</dd>
               </div>
               <div className="flex justify-between gap-4">
-                <dt className="text-[#555555]">National ID</dt>
-                <dd className="font-semibold text-[#18191A] text-right">{nationalId}</dd>
+                <dt className="text-[#555555]">Committee</dt>
+                <dd className="font-semibold text-[#18191A] text-right">
+                  {committeeName || 'Not assigned yet'}
+                </dd>
               </div>
             </dl>
           </div>
@@ -206,7 +215,7 @@ async function DashboardContent() {
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <ShieldCheck className="w-6 h-6 text-[#3C0258]" />
-                  <h2 className="text-xl font-bold text-[#3C0258]">Financial Status</h2>
+                  <h2 className="text-xl font-bold text-[#3C0258]">Standing</h2>
                 </div>
                 <span
                   className={`text-xs font-semibold px-3 py-1 rounded-sm ${
@@ -215,13 +224,13 @@ async function DashboardContent() {
                       : 'bg-amber-100 text-amber-800'
                   }`}
                 >
-                  {isFinancial ? 'Financial Member' : 'Renewal Needed'}
+                  {isFinancial ? 'In Good Standing' : 'Renewal Needed'}
                 </span>
               </div>
               <p className="text-sm text-[#555555] leading-relaxed">
                 {isFinancial
-                  ? 'Your account is active for the NCNW Manhattan Section portal. You have access to member updates and committee resources.'
-                  : 'Please complete both National NCNW and local Manhattan Section dues to maintain active financial status.'}
+                  ? 'Verified active with National NCNW and the Manhattan Section.'
+                  : 'Please complete both National NCNW and local Manhattan Section dues to maintain active standing.'}
               </p>
             </div>
 
