@@ -32,7 +32,6 @@ async function CalendarContent() {
       ? 'super_admin'
       : ((profile?.role as string | undefined) || 'member').toLowerCase()
   ) as 'super_admin' | 'admin' | 'chair' | 'member'
-  ).toLowerCase() as 'super_admin' | 'admin' | 'chair' | 'member'
   const userCommittee = (profile?.committee_name as string | null) ?? null
 
   const { data: eventRows } = await supabase
