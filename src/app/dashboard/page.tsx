@@ -111,7 +111,7 @@ async function DashboardContent() {
     {
       title: 'Member Calendar & RSVPs',
       description: 'View unlocked event locations and manage interactive RSVP rosters.',
-      href: '/events',
+      href: '/dashboard/calendar',
       status: 'Next · Task 4.2 (#24)',
       icon: Calendar,
       enabled: true,
