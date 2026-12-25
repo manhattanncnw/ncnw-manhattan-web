@@ -18,7 +18,7 @@ export async function GET() {
 
   const { data: events, error } = await supabase
     .from('events')
-    .select('id, title, description, event_date, location, committee_name')
+    .select('id, title, description, event_date, end_date, location, committee_name')
     .eq('status', 'published')
     .order('event_date', { ascending: true })
 
@@ -37,8 +37,10 @@ export async function GET() {
 
   for (const ev of events ?? []) {
     const start = formatIcsDate(ev.event_date)
-    const endDate = new Date(new Date(ev.event_date).getTime() + 90 * 60 * 1000)
-    const end = formatIcsDate(endDate.toISOString())
+    const endIso =
+      ev.end_date ||
+      new Date(new Date(ev.event_date).getTime() + 90 * 60 * 1000).toISOString()
+    const end = formatIcsDate(endIso)
 
     lines.push('BEGIN:VEVENT')
     lines.push(`UID:${ev.id}@manhattanncnw.org`)

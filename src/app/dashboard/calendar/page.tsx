@@ -36,7 +36,7 @@ async function CalendarContent() {
 
   const { data: eventRows } = await supabase
     .from('events')
-    .select('id, title, description, event_date, location, committee_name, visibility, status, created_by')
+    .select('id, title, description, event_date, end_date, location, committee_name, visibility, status, created_by')
     .order('event_date', { ascending: true })
 
   const { data: rsvpRows } = await supabase
@@ -60,6 +60,7 @@ async function CalendarContent() {
     title: ev.title,
     description: ev.description,
     event_date: ev.event_date,
+    end_date: (ev as { end_date?: string | null }).end_date ?? null,
     location: ev.location,
     committee_name: ev.committee_name,
     visibility: ev.visibility || 'members_only',

@@ -13,6 +13,7 @@ import {
   LayoutGrid,
   List,
   MapPin,
+  Pencil,
   Plus,
   Trash2,
   Users,
@@ -25,6 +26,7 @@ export interface CalendarEvent {
   title: string
   description: string | null
   event_date: string
+  end_date: string | null
   location: string | null
   committee_name: string | null
   visibility: string
@@ -76,34 +78,51 @@ function getNthWeekdayLabel(dateStr: string) {
 
 function generateOccurrences(
   startDateStr: string,
+  endDateStr: string,
   recurrence: RecurrenceType,
   count: number
-): Date[] {
-  const base = new Date(startDateStr)
-  if (recurrence === 'none' || count <= 1) return [base]
+): { start: Date; end: Date | null }[] {
+  const baseStart = new Date(startDateStr)
+  const baseEnd = endDateStr ? new Date(endDateStr) : null
+  const durationMs =
+    baseEnd && !Number.isNaN(baseEnd.getTime())
+      ? baseEnd.getTime() - baseStart.getTime()
+      : null
 
-  const dates: Date[] = []
-  const targetWeekday = base.getDay()
-  const targetNth = Math.floor((base.getDate() - 1) / 7) + 1
+  if (recurrence === 'none' || count <= 1) {
+    return [{ start: baseStart, end: baseEnd }]
+  }
+
+  const dates: { start: Date; end: Date | null }[] = []
+  const targetWeekday = baseStart.getDay()
+  const targetNth = Math.floor((baseStart.getDate() - 1) / 7) + 1
 
   for (let i = 0; i < count; i++) {
-    const next = new Date(base.getTime())
+    const nextStart = new Date(baseStart.getTime())
     if (recurrence === 'weekly') {
-      next.setDate(base.getDate() + i * 7)
+      nextStart.setDate(baseStart.getDate() + i * 7)
     } else if (recurrence === 'biweekly') {
-      next.setDate(base.getDate() + i * 14)
+      nextStart.setDate(baseStart.getDate() + i * 14)
     } else if (recurrence === 'monthly_date') {
-      next.setMonth(base.getMonth() + i)
+      nextStart.setMonth(baseStart.getMonth() + i)
     } else if (recurrence === 'monthly_nth_weekday') {
-      next.setDate(1)
-      next.setMonth(base.getMonth() + i)
-      const diff = (targetWeekday - next.getDay() + 7) % 7
-      next.setDate(1 + diff + (targetNth - 1) * 7)
-      next.setHours(base.getHours(), base.getMinutes(), base.getSeconds(), 0)
+      nextStart.setDate(1)
+      nextStart.setMonth(baseStart.getMonth() + i)
+      const diff = (targetWeekday - nextStart.getDay() + 7) % 7
+      nextStart.setDate(1 + diff + (targetNth - 1) * 7)
+      nextStart.setHours(
+        baseStart.getHours(),
+        baseStart.getMinutes(),
+        baseStart.getSeconds(),
+        0
+      )
     } else if (recurrence === 'yearly') {
-      next.setFullYear(base.getFullYear() + i)
+      nextStart.setFullYear(baseStart.getFullYear() + i)
     }
-    dates.push(next)
+
+    const nextEnd =
+      durationMs !== null ? new Date(nextStart.getTime() + durationMs) : null
+    dates.push({ start: nextStart, end: nextEnd })
   }
 
   return dates
@@ -113,11 +132,41 @@ function formatGoogleDate(iso: string) {
   return new Date(iso).toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z'
 }
 
-function getGoogleCalendarUrl(event: CalendarEvent) {
-  const start = formatGoogleDate(event.event_date)
-  const end = formatGoogleDate(
+function getEffectiveEndIso(event: CalendarEvent) {
+  return (
+    event.end_date ||
     new Date(new Date(event.event_date).getTime() + 90 * 60 * 1000).toISOString()
   )
+}
+
+function formatTimeRange(event: CalendarEvent) {
+  const startStr = new Date(event.event_date).toLocaleTimeString('en-US', {
+    hour: 'numeric',
+    minute: '2-digit',
+  })
+  if (!event.end_date) return startStr
+  const endStr = new Date(event.end_date).toLocaleTimeString('en-US', {
+    hour: 'numeric',
+    minute: '2-digit',
+  })
+  return `${startStr} – ${endStr}`
+}
+
+function toLocalDateTimeInput(iso: string | null) {
+  if (!iso) return ''
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return ''
+  const y = d.getFullYear()
+  const m = String(d.getMonth() + 1).padStart(2, '0')
+  const day = String(d.getDate()).padStart(2, '0')
+  const hh = String(d.getHours()).padStart(2, '0')
+  const mm = String(d.getMinutes()).padStart(2, '0')
+  return `${y}-${m}-${day}T${hh}:${mm}`
+}
+
+function getGoogleCalendarUrl(event: CalendarEvent) {
+  const start = formatGoogleDate(event.event_date)
+  const end = formatGoogleDate(getEffectiveEndIso(event))
   const params = new URLSearchParams({
     action: 'TEMPLATE',
     text: event.title,
@@ -130,9 +179,7 @@ function getGoogleCalendarUrl(event: CalendarEvent) {
 
 function downloadSingleIcs(event: CalendarEvent) {
   const start = formatGoogleDate(event.event_date)
-  const end = formatGoogleDate(
-    new Date(new Date(event.event_date).getTime() + 90 * 60 * 1000).toISOString()
-  )
+  const end = formatGoogleDate(getEffectiveEndIso(event))
   const ics = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
@@ -187,6 +234,7 @@ export default function MemberCalendarClient({
     return new Date(now.getFullYear(), now.getMonth(), 1)
   })
   const [selectedEvent, setSelectedEvent] = useState<CalendarEvent | null>(null)
+  const [editingEventId, setEditingEventId] = useState<string | null>(null)
   const [showForm, setShowForm] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -198,6 +246,7 @@ export default function MemberCalendarClient({
 
   const [title, setTitle] = useState('')
   const [eventDate, setEventDate] = useState('')
+  const [endDate, setEndDate] = useState('')
   const [location, setLocation] = useState('')
   const [description, setDescription] = useState('')
   const [committeeName, setCommitteeName] = useState<string>(
@@ -233,16 +282,47 @@ export default function MemberCalendarClient({
     return days
   }, [currentMonth])
 
+  function resetForm() {
+    setEditingEventId(null)
+    setTitle('')
+    setEventDate('')
+    setEndDate('')
+    setLocation('')
+    setDescription('')
+    setCommitteeName(userRole === 'chair' ? userCommittee || '' : '')
+    setVisibility('members_only')
+    setRecurrence('none')
+    setOccurrences(6)
+  }
+
   function openCreateForDay(day: Date) {
     if (!canAddEvents) return
+    resetForm()
     const y = day.getFullYear()
     const m = String(day.getMonth() + 1).padStart(2, '0')
     const d = String(day.getDate()).padStart(2, '0')
     setEventDate(`${y}-${m}-${d}T10:30`)
+    setEndDate(`${y}-${m}-${d}T12:00`)
     setShowForm(true)
   }
 
-  async function handleCreateEvent(e: React.FormEvent) {
+  function openEditForm(event: CalendarEvent) {
+    setEditingEventId(event.id)
+    setTitle(event.title)
+    setEventDate(toLocalDateTimeInput(event.event_date))
+    setEndDate(toLocalDateTimeInput(event.end_date))
+    setLocation(event.location || '')
+    setDescription(event.description || '')
+    setCommitteeName(event.committee_name || '')
+    setVisibility(
+      event.visibility === 'public' ? 'public' : 'members_only'
+    )
+    setRecurrence('none')
+    setSelectedEvent(null)
+    setShowForm(true)
+  }
+
+  async function handleSubmitEvent(e: React.FormEvent) {
     e.preventDefault()
     setError(null)
     setSubmitting(true)
@@ -254,8 +334,60 @@ export default function MemberCalendarClient({
           ? null
           : committeeName.trim()
 
+    if (editingEventId) {
+      const { data, error: updateError } = await supabase
+        .from('events')
+        .update({
+          title: title.trim(),
+          description: description.trim() || null,
+          event_date: new Date(eventDate).toISOString(),
+          end_date: endDate ? new Date(endDate).toISOString() : null,
+          location: location.trim() || null,
+          committee_name: finalCommittee,
+          visibility,
+        })
+        .eq('id', editingEventId)
+        .select()
+        .single()
+
+      setSubmitting(false)
+
+      if (updateError) {
+        setError(updateError.message)
+        return
+      }
+
+      setEvents((prev) =>
+        prev
+          .map((item) =>
+            item.id === editingEventId
+              ? {
+                  ...item,
+                  title: data.title,
+                  description: data.description,
+                  event_date: data.event_date,
+                  end_date: data.end_date ?? null,
+                  location: data.location,
+                  committee_name: data.committee_name,
+                  visibility: data.visibility,
+                }
+              : item
+          )
+          .sort(
+            (a, b) =>
+              new Date(a.event_date).getTime() - new Date(b.event_date).getTime()
+          )
+      )
+
+      resetForm()
+      setShowForm(false)
+      router.refresh()
+      return
+    }
+
     const datesToCreate = generateOccurrences(
       eventDate,
+      endDate,
       recurrence,
       recurrence === 'none' ? 1 : Math.min(Math.max(occurrences, 1), 24)
     )
@@ -263,7 +395,8 @@ export default function MemberCalendarClient({
     const rowsToInsert = datesToCreate.map((d) => ({
       title: title.trim(),
       description: description.trim() || null,
-      event_date: d.toISOString(),
+      event_date: d.start.toISOString(),
+      end_date: d.end ? d.end.toISOString() : null,
       location: location.trim() || null,
       committee_name: finalCommittee,
       visibility,
@@ -288,6 +421,7 @@ export default function MemberCalendarClient({
       title: row.title,
       description: row.description,
       event_date: row.event_date,
+      end_date: row.end_date ?? null,
       location: row.location,
       committee_name: row.committee_name,
       visibility: row.visibility,
@@ -303,13 +437,7 @@ export default function MemberCalendarClient({
       )
     )
 
-    setTitle('')
-    setEventDate('')
-    setLocation('')
-    setDescription('')
-    setVisibility('members_only')
-    setRecurrence('none')
-    setOccurrences(6)
+    resetForm()
     setShowForm(false)
     router.refresh()
   }
@@ -369,7 +497,7 @@ export default function MemberCalendarClient({
     if (selectedEvent?.id === eventId) setSelectedEvent(null)
   }
 
-  function canDelete(event: CalendarEvent) {
+  function canManage(event: CalendarEvent) {
     if (isAdmin) return true
     if (
       userRole === 'chair' &&
@@ -388,7 +516,6 @@ export default function MemberCalendarClient({
       {/* Top Toolbar */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-3">
-          {/* Month / List Toggle */}
           <div className="inline-flex rounded-sm border border-gray-300 overflow-hidden bg-white">
             <button
               type="button"
@@ -428,7 +555,15 @@ export default function MemberCalendarClient({
         {canAddEvents && (
           <button
             type="button"
-            onClick={() => setShowForm((prev) => !prev)}
+            onClick={() => {
+              if (showForm) {
+                resetForm()
+                setShowForm(false)
+              } else {
+                resetForm()
+                setShowForm(true)
+              }
+            }}
             className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#DEBFFF] hover:bg-[#cfa4fa] text-[#3C0258] text-sm font-semibold rounded-sm transition cursor-pointer"
           >
             <Plus className="w-4 h-4" />
@@ -443,19 +578,22 @@ export default function MemberCalendarClient({
         </div>
       )}
 
-      {/* Role-Scoped Add Meeting / Event Form */}
+      {/* Role-Scoped Add / Edit Meeting Form */}
       {canAddEvents && showForm && (
         <form
-          onSubmit={handleCreateEvent}
+          onSubmit={handleSubmitEvent}
           className="bg-[#F9F7FC] border-t-4 border-[#642D92] rounded-sm p-6 sm:p-8 space-y-5"
         >
           <div className="flex items-center justify-between">
             <h2 className="text-xl font-bold text-[#3C0258]">
-              Add a Meeting or Event
+              {editingEventId ? 'Edit Meeting or Event' : 'Add a Meeting or Event'}
             </h2>
             <button
               type="button"
-              onClick={() => setShowForm(false)}
+              onClick={() => {
+                resetForm()
+                setShowForm(false)
+              }}
               className="text-gray-500 hover:text-gray-800 cursor-pointer"
             >
               <X className="w-5 h-5" />
@@ -463,7 +601,7 @@ export default function MemberCalendarClient({
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-            <div className="space-y-1.5">
+            <div className="space-y-1.5 sm:col-span-2">
               <label className="block text-sm font-semibold text-[#18191A]">
                 Title *
               </label>
@@ -479,7 +617,7 @@ export default function MemberCalendarClient({
 
             <div className="space-y-1.5">
               <label className="block text-sm font-semibold text-[#18191A]">
-                Date &amp; Time *
+                Start Date &amp; Time *
               </label>
               <input
                 type="datetime-local"
@@ -492,38 +630,54 @@ export default function MemberCalendarClient({
 
             <div className="space-y-1.5">
               <label className="block text-sm font-semibold text-[#18191A]">
-                Repeat
+                End Date &amp; Time
               </label>
-              <select
-                value={recurrence}
-                onChange={(e) => setRecurrence(e.target.value as RecurrenceType)}
+              <input
+                type="datetime-local"
+                value={endDate}
+                onChange={(e) => setEndDate(e.target.value)}
                 className="w-full px-3.5 py-2.5 bg-white border border-gray-300 rounded-sm text-sm focus:outline-none focus:border-[#642D92]"
-              >
-                <option value="none">Does not repeat</option>
-                <option value="weekly">Every week</option>
-                <option value="biweekly">Every 2 weeks</option>
-                <option value="monthly_date">Every month (same date)</option>
-                <option value="monthly_nth_weekday">
-                  {getNthWeekdayLabel(eventDate)}
-                </option>
-                <option value="yearly">Every year</option>
-              </select>
+              />
             </div>
 
-            {recurrence !== 'none' && (
-              <div className="space-y-1.5">
-                <label className="block text-sm font-semibold text-[#18191A]">
-                  Number of Occurrences (max 24)
-                </label>
-                <input
-                  type="number"
-                  min={2}
-                  max={24}
-                  value={occurrences}
-                  onChange={(e) => setOccurrences(Number(e.target.value) || 2)}
-                  className="w-full px-3.5 py-2.5 bg-white border border-gray-300 rounded-sm text-sm focus:outline-none focus:border-[#642D92]"
-                />
-              </div>
+            {!editingEventId && (
+              <>
+                <div className="space-y-1.5">
+                  <label className="block text-sm font-semibold text-[#18191A]">
+                    Repeat
+                  </label>
+                  <select
+                    value={recurrence}
+                    onChange={(e) => setRecurrence(e.target.value as RecurrenceType)}
+                    className="w-full px-3.5 py-2.5 bg-white border border-gray-300 rounded-sm text-sm focus:outline-none focus:border-[#642D92]"
+                  >
+                    <option value="none">Does not repeat</option>
+                    <option value="weekly">Every week</option>
+                    <option value="biweekly">Every 2 weeks</option>
+                    <option value="monthly_date">Every month (same date)</option>
+                    <option value="monthly_nth_weekday">
+                      {getNthWeekdayLabel(eventDate)}
+                    </option>
+                    <option value="yearly">Every year</option>
+                  </select>
+                </div>
+
+                {recurrence !== 'none' && (
+                  <div className="space-y-1.5">
+                    <label className="block text-sm font-semibold text-[#18191A]">
+                      Number of Occurrences (max 24)
+                    </label>
+                    <input
+                      type="number"
+                      min={2}
+                      max={24}
+                      value={occurrences}
+                      onChange={(e) => setOccurrences(Number(e.target.value) || 2)}
+                      className="w-full px-3.5 py-2.5 bg-white border border-gray-300 rounded-sm text-sm focus:outline-none focus:border-[#642D92]"
+                    />
+                  </div>
+                )}
+              </>
             )}
 
             <div className="space-y-1.5">
@@ -599,7 +753,10 @@ export default function MemberCalendarClient({
           <div className="flex items-center justify-end gap-3 pt-2">
             <button
               type="button"
-              onClick={() => setShowForm(false)}
+              onClick={() => {
+                resetForm()
+                setShowForm(false)
+              }}
               className="px-5 py-2.5 border border-gray-300 bg-white hover:bg-gray-50 text-[#333333] text-sm font-semibold rounded-sm transition cursor-pointer"
             >
               Cancel
@@ -611,9 +768,11 @@ export default function MemberCalendarClient({
             >
               {submitting
                 ? 'Saving...'
-                : recurrence === 'none'
-                  ? 'Save to Calendar'
-                  : `Save ${occurrences} Occurrences`}
+                : editingEventId
+                  ? 'Save Changes'
+                  : recurrence === 'none'
+                    ? 'Save to Calendar'
+                    : `Save ${occurrences} Occurrences`}
             </button>
           </div>
         </form>
@@ -757,10 +916,6 @@ export default function MemberCalendarClient({
               day: 'numeric',
               year: 'numeric',
             })
-            const formattedTime = dateObj.toLocaleTimeString('en-US', {
-              hour: 'numeric',
-              minute: '2-digit',
-            })
 
             return (
               <article
@@ -785,7 +940,7 @@ export default function MemberCalendarClient({
                   <h3 className="text-lg font-bold text-[#18191A]">{event.title}</h3>
                   <p className="text-sm font-medium text-[#3C0258] flex items-center gap-2">
                     <CalendarIcon className="w-4 h-4 shrink-0" />
-                    {formattedDate} &middot; {formattedTime}
+                    {formattedDate} &middot; {formatTimeRange(event)}
                   </p>
                   {event.location && (
                     <p className="text-sm text-[#555555] flex items-start gap-2">
@@ -806,15 +961,25 @@ export default function MemberCalendarClient({
                       <Users className="w-4 h-4 text-[#642D92]" />
                       {event.rsvp_count} going
                     </span>
-                    {canDelete(event) && (
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteEvent(event.id)}
-                        className="inline-flex items-center gap-1 text-red-600 hover:underline font-medium cursor-pointer"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                        Delete
-                      </button>
+                    {canManage(event) && (
+                      <div className="flex items-center gap-3">
+                        <button
+                          type="button"
+                          onClick={() => openEditForm(event)}
+                          className="inline-flex items-center gap-1 text-[#642D92] hover:underline font-medium cursor-pointer"
+                        >
+                          <Pencil className="w-3.5 h-3.5" />
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteEvent(event.id)}
+                          className="inline-flex items-center gap-1 text-red-600 hover:underline font-medium cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          Delete
+                        </button>
+                      </div>
                     )}
                   </div>
 
@@ -862,7 +1027,7 @@ export default function MemberCalendarClient({
         </div>
       )}
 
-      {/* EVENT DETAIL MODAL (when clicking an event pill on the Month Grid) */}
+      {/* EVENT DETAIL MODAL */}
       {selectedEvent && (
         <div
           className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
@@ -910,11 +1075,7 @@ export default function MemberCalendarClient({
                   day: 'numeric',
                   year: 'numeric',
                 })}{' '}
-                &middot;{' '}
-                {new Date(selectedEvent.event_date).toLocaleTimeString('en-US', {
-                  hour: 'numeric',
-                  minute: '2-digit',
-                })}
+                &middot; {formatTimeRange(selectedEvent)}
               </p>
               {selectedEvent.location && (
                 <p className="flex items-start gap-2 text-[#555555]">
@@ -935,15 +1096,25 @@ export default function MemberCalendarClient({
                   <Users className="w-4 h-4 text-[#642D92]" />
                   {selectedEvent.rsvp_count} going
                 </span>
-                {canDelete(selectedEvent) && (
-                  <button
-                    type="button"
-                    onClick={() => handleDeleteEvent(selectedEvent.id)}
-                    className="inline-flex items-center gap-1 text-red-600 hover:underline font-medium cursor-pointer"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                    Delete Event
-                  </button>
+                {canManage(selectedEvent) && (
+                  <div className="flex items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => openEditForm(selectedEvent)}
+                      className="inline-flex items-center gap-1 text-[#642D92] hover:underline font-medium cursor-pointer"
+                    >
+                      <Pencil className="w-3.5 h-3.5" />
+                      Edit Event
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteEvent(selectedEvent.id)}
+                      className="inline-flex items-center gap-1 text-red-600 hover:underline font-medium cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      Delete Event
+                    </button>
+                  </div>
                 )}
               </div>
 
