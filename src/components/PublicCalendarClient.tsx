@@ -296,7 +296,7 @@ export default function PublicCalendarClient({ events }: Props) {
                         key={ev.id}
                         type="button"
                         onClick={() => setSelectedEvent(ev)}
-                        className="w-full text-left text-[11px] font-semibold px-1.5 py-1 rounded-sm truncate bg-emerald-100 text-emerald-800 hover:bg-emerald-200 transition cursor-pointer"
+                        className="w-full text-left text-[11px] font-semibold px-1.5 py-1 rounded-sm truncate bg-[#DDB6EF] text-[#3C0258] hover:bg-[#cfa0e6] transition cursor-pointer"
                         title={ev.title}
                       >
                         {new Date(ev.event_date).toLocaleTimeString('en-US', {

@@ -885,7 +885,7 @@ export default function MemberCalendarClient({
                         }}
                         className={`w-full text-left text-[11px] font-semibold px-1.5 py-1 rounded-sm truncate transition cursor-pointer ${
                           ev.visibility === 'public'
-                            ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
+                            ? 'bg-[#DDB6EF] text-[#3C0258] hover:bg-[#cfa0e6]'
                             : 'bg-[#DEBFFF]/70 text-[#3C0258] hover:bg-[#DEBFFF]'
                         }`}
                         title={ev.title}
