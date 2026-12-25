@@ -9,7 +9,12 @@ import CommitteeWorkspaceClient, {
   type ContentItem,
 } from '@/components/CommitteeWorkspaceClient'
 
-async function WorkspaceContent({ slug }: { slug: string }) {
+async function WorkspaceContent({
+  params,
+}: {
+  params: Promise<{ slug: string }>
+}) {
+  const { slug } = await params
   const committee = getCommitteeBySlug(slug)
   if (!committee) notFound()
 
@@ -47,29 +52,7 @@ async function WorkspaceContent({ slug }: { slug: string }) {
     .limit(6)
 
   return (
-    <CommitteeWorkspaceClient
-      committeeName={committee.name}
-      committeeDescription={committee.description}
-      isConfidential={Boolean(committee.isConfidential)}
-      initialContent={(contentRows as ContentItem[] | null) ?? []}
-      upcomingEvents={(eventRows as CommitteeEventPreview[] | null) ?? []}
-      userId={user.id}
-      userRole={userRole}
-      userCommittee={userCommittee}
-    />
-  )
-}
-
-export default async function CommitteeWorkspacePage({
-  params,
-}: {
-  params: Promise<{ slug: string }>
-}) {
-  const { slug } = await params
-  const committee = getCommitteeBySlug(slug)
-
-  return (
-    <main className="flex-1 flex flex-col bg-white text-[#333333]">
+    <>
       <section className="bg-[#1C1C1C] text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-3">
           <Link
@@ -79,19 +62,52 @@ export default async function CommitteeWorkspacePage({
             <ArrowLeft className="w-3.5 h-3.5" />
             All Committees
           </Link>
-          <h1 className="text-3xl font-bold tracking-tight">
-            {committee?.name || 'Committee Workspace'}
-          </h1>
+          <h1 className="text-3xl font-bold tracking-tight">{committee.name}</h1>
         </div>
       </section>
 
       <section className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-10 flex-1">
-        <Suspense
-          fallback={<div className="h-96 bg-gray-100 rounded-sm animate-pulse" />}
-        >
-          <WorkspaceContent slug={slug} />
-        </Suspense>
+        <CommitteeWorkspaceClient
+          committeeName={committee.name}
+          committeeDescription={committee.description}
+          isConfidential={Boolean(committee.isConfidential)}
+          initialContent={(contentRows as ContentItem[] | null) ?? []}
+          upcomingEvents={(eventRows as CommitteeEventPreview[] | null) ?? []}
+          userId={user.id}
+          userRole={userRole}
+          userCommittee={userCommittee}
+        />
       </section>
+    </>
+  )
+}
+
+function WorkspaceFallback() {
+  return (
+    <>
+      <section className="bg-[#1C1C1C] text-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-3">
+          <div className="h-4 w-28 bg-white/10 rounded-sm animate-pulse" />
+          <div className="h-9 w-64 bg-white/10 rounded-sm animate-pulse" />
+        </div>
+      </section>
+      <section className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-10 flex-1">
+        <div className="h-96 bg-gray-100 rounded-sm animate-pulse" />
+      </section>
+    </>
+  )
+}
+
+export default function CommitteeWorkspacePage({
+  params,
+}: {
+  params: Promise<{ slug: string }>
+}) {
+  return (
+    <main className="flex-1 flex flex-col bg-white text-[#333333]">
+      <Suspense fallback={<WorkspaceFallback />}>
+        <WorkspaceContent params={params} />
+      </Suspense>
     </main>
   )
 }
