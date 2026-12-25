@@ -23,8 +23,15 @@ async function CalendarContent() {
     .eq('id', user.id)
     .maybeSingle()
 
+  const isSuperAdmin =
+    (user.email || '').toLowerCase() === 'techmanhattanncnw@gmail.com' ||
+    ((profile?.role as string | undefined) || '').toLowerCase() === 'super_admin'
+
   const userRole = (
-    (profile?.role as string | undefined) || 'member'
+    isSuperAdmin
+      ? 'super_admin'
+      : ((profile?.role as string | undefined) || 'member').toLowerCase()
+  ) as 'super_admin' | 'admin' | 'chair' | 'member'
   ).toLowerCase() as 'super_admin' | 'admin' | 'chair' | 'member'
   const userCommittee = (profile?.committee_name as string | null) ?? null
 
