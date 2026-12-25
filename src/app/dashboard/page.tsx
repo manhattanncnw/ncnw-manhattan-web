@@ -119,7 +119,7 @@ async function DashboardContent() {
     {
       title: 'Committee Workspace',
       description: 'Role-scoped workspace for standing committees and section records.',
-      href: '/programs',
+      href: '/dashboard/committee',
       status: '',
       icon: FolderKanban,
       enabled: isAdminOrChair,
