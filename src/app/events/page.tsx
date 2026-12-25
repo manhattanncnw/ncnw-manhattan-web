@@ -9,7 +9,7 @@ interface PublicEvent {
   event_date: string
   location: string | null
   registration_link: string | null
-  committees: { name: string } | null
+  committee_name: string | null
 }
 
 async function EventsList() {
@@ -56,7 +56,7 @@ async function EventsList() {
             <div className="space-y-2.5">
               {event.committee_name && (
                 <p className="text-xs font-semibold uppercase tracking-wider text-[#642D92]">
-                  {event.committees.name}
+                  {event.committee_name}
                 </p>
               )}
               <h2 className="text-xl font-bold text-[#18191A]">{event.title}</h2>
