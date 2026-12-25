@@ -18,9 +18,10 @@ async function EventsList() {
   const { data: events } = await supabase
     .from('events')
     .select(
-      'id, title, description, event_date, location, registration_link, committees(name)'
+      'id, title, description, event_date, location, registration_link, committee_name'
     )
     .eq('status', 'published')
+    .eq('visibility', 'public')
     .order('event_date', { ascending: true })
 
   const upcomingEvents = (events as PublicEvent[] | null) ?? []
@@ -53,7 +54,7 @@ async function EventsList() {
             className="bg-white border border-gray-200 rounded-sm p-6 flex flex-col justify-between space-y-5"
           >
             <div className="space-y-2.5">
-              {event.committees?.name && (
+              {event.committee_name && (
                 <p className="text-xs font-semibold uppercase tracking-wider text-[#642D92]">
                   {event.committees.name}
                 </p>
