@@ -26,6 +26,14 @@ interface Props {
   userCommittee: string | null
 }
 
+type RecurrenceType =
+  | 'none'
+  | 'weekly'
+  | 'biweekly'
+  | 'monthly_date'
+  | 'monthly_nth_weekday'
+  | 'yearly'
+
 const COMMITTEE_OPTIONS = [
   'Executive Committee',
   'Audit',
@@ -38,6 +46,56 @@ const COMMITTEE_OPTIONS = [
   'Website and Social Media',
   'YACA',
 ]
+
+function getNthWeekdayLabel(dateStr: string) {
+  if (!dateStr) return 'Every month on this weekday'
+  const d = new Date(dateStr)
+  if (Number.isNaN(d.getTime())) return 'Every month on this weekday'
+  const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+  const nth = Math.floor((d.getDate() - 1) / 7) + 1
+  const suffix =
+    nth === 1 ? '1st' : nth === 2 ? '2nd' : nth === 3 ? '3rd' : `${nth}th`
+  return `Every month on the ${suffix} ${dayNames[d.getDay()]}`
+}
+
+function generateOccurrences(
+  startDateStr: string,
+  recurrence: RecurrenceType,
+  count: number
+): Date[] {
+  const base = new Date(startDateStr)
+  if (recurrence === 'none' || count <= 1) return [base]
+
+  const dates: Date[] = []
+  const targetWeekday = base.getDay()
+  const targetNth = Math.floor((base.getDate() - 1) / 7) + 1 // 1..5
+
+  for (let i = 0; i < count; i++) {
+    const next = new Date(base.getTime())
+
+    if (recurrence === 'weekly') {
+      next.setDate(base.getDate() + i * 7)
+    } else if (recurrence === 'biweekly') {
+      next.setDate(base.getDate() + i * 14)
+    } else if (recurrence === 'monthly_date') {
+      next.setMonth(base.getMonth() + i)
+    } else if (recurrence === 'monthly_nth_weekday') {
+      next.setDate(1)
+      next.setMonth(base.getMonth() + i)
+      // Find the first occurrence of targetWeekday in that month
+      const diff = (targetWeekday - next.getDay() + 7) % 7
+      next.setDate(1 + diff + (targetNth - 1) * 7)
+      // Keep original time
+      next.setHours(base.getHours(), base.getMinutes(), base.getSeconds(), 0)
+    } else if (recurrence === 'yearly') {
+      next.setFullYear(base.getFullYear() + i)
+    }
+
+    dates.push(next)
+  }
+
+  return dates
+}
 
 export default function MemberCalendarClient({
   initialEvents,
@@ -62,32 +120,46 @@ export default function MemberCalendarClient({
   const [eventDate, setEventDate] = useState('')
   const [location, setLocation] = useState('')
   const [description, setDescription] = useState('')
-  const [committeeName, setCommitteeName] = useState(
-    userCommittee || COMMITTEE_OPTIONS[0]
+  const [committeeName, setCommitteeName] = useState<string>(
+    userRole === 'chair' ? userCommittee || '' : ''
   )
   const [visibility, setVisibility] = useState<'members_only' | 'public'>('members_only')
+  const [recurrence, setRecurrence] = useState<RecurrenceType>('none')
+  const [occurrences, setOccurrences] = useState<number>(6)
 
   async function handleCreateEvent(e: React.FormEvent) {
     e.preventDefault()
     setError(null)
     setSubmitting(true)
 
-    const finalCommittee = userRole === 'chair' ? userCommittee : committeeName
+    const finalCommittee =
+      userRole === 'chair'
+        ? userCommittee
+        : committeeName.trim() === ''
+          ? null
+          : committeeName.trim()
+
+    const datesToCreate = generateOccurrences(
+      eventDate,
+      recurrence,
+      recurrence === 'none' ? 1 : Math.min(Math.max(occurrences, 1), 24)
+    )
+
+    const rowsToInsert = datesToCreate.map((d) => ({
+      title: title.trim(),
+      description: description.trim() || null,
+      event_date: d.toISOString(),
+      location: location.trim() || null,
+      committee_name: finalCommittee,
+      visibility,
+      status: 'published',
+      created_by: userId,
+    }))
 
     const { data, error: insertError } = await supabase
       .from('events')
-      .insert({
-        title: title.trim(),
-        description: description.trim() || null,
-        event_date: new Date(eventDate).toISOString(),
-        location: location.trim() || null,
-        committee_name: finalCommittee || null,
-        visibility,
-        status: 'published',
-        created_by: userId,
-      })
+      .insert(rowsToInsert)
       .select()
-      .single()
 
     setSubmitting(false)
 
@@ -96,22 +168,22 @@ export default function MemberCalendarClient({
       return
     }
 
-    const newEvent: CalendarEvent = {
-      id: data.id,
-      title: data.title,
-      description: data.description,
-      event_date: data.event_date,
-      location: data.location,
-      committee_name: data.committee_name,
-      visibility: data.visibility,
-      status: data.status,
-      created_by: data.created_by,
+    const newEvents: CalendarEvent[] = (data ?? []).map((row) => ({
+      id: row.id,
+      title: row.title,
+      description: row.description,
+      event_date: row.event_date,
+      location: row.location,
+      committee_name: row.committee_name,
+      visibility: row.visibility,
+      status: row.status,
+      created_by: row.created_by,
       rsvp_count: 0,
       user_rsvped: false,
-    }
+    }))
 
     setEvents((prev) =>
-      [...prev, newEvent].sort(
+      [...prev, ...newEvents].sort(
         (a, b) => new Date(a.event_date).getTime() - new Date(b.event_date).getTime()
       )
     )
@@ -121,6 +193,8 @@ export default function MemberCalendarClient({
     setLocation('')
     setDescription('')
     setVisibility('members_only')
+    setRecurrence('none')
+    setOccurrences(6)
     setShowForm(false)
     router.refresh()
   }
@@ -247,7 +321,7 @@ export default function MemberCalendarClient({
                 required
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="e.g., Website Committee Monthly Sync"
+                placeholder="e.g., General Body Meeting"
                 className="w-full px-3.5 py-2.5 bg-white border border-gray-300 rounded-sm text-sm focus:outline-none focus:border-[#642D92]"
               />
             </div>
@@ -264,6 +338,43 @@ export default function MemberCalendarClient({
                 className="w-full px-3.5 py-2.5 bg-white border border-gray-300 rounded-sm text-sm focus:outline-none focus:border-[#642D92]"
               />
             </div>
+
+            {/* Recurrence Picker */}
+            <div className="space-y-1.5">
+              <label className="block text-sm font-semibold text-[#18191A]">
+                Repeat
+              </label>
+              <select
+                value={recurrence}
+                onChange={(e) => setRecurrence(e.target.value as RecurrenceType)}
+                className="w-full px-3.5 py-2.5 bg-white border border-gray-300 rounded-sm text-sm focus:outline-none focus:border-[#642D92]"
+              >
+                <option value="none">Does not repeat</option>
+                <option value="weekly">Every week</option>
+                <option value="biweekly">Every 2 weeks</option>
+                <option value="monthly_date">Every month (same date)</option>
+                <option value="monthly_nth_weekday">
+                  {getNthWeekdayLabel(eventDate)}
+                </option>
+                <option value="yearly">Every year</option>
+              </select>
+            </div>
+
+            {recurrence !== 'none' && (
+              <div className="space-y-1.5">
+                <label className="block text-sm font-semibold text-[#18191A]">
+                  Number of Occurrences (max 24)
+                </label>
+                <input
+                  type="number"
+                  min={2}
+                  max={24}
+                  value={occurrences}
+                  onChange={(e) => setOccurrences(Number(e.target.value) || 2)}
+                  className="w-full px-3.5 py-2.5 bg-white border border-gray-300 rounded-sm text-sm focus:outline-none focus:border-[#642D92]"
+                />
+              </div>
+            )}
 
             <div className="space-y-1.5">
               <label className="block text-sm font-semibold text-[#18191A]">
@@ -282,6 +393,7 @@ export default function MemberCalendarClient({
                   onChange={(e) => setCommitteeName(e.target.value)}
                   className="w-full px-3.5 py-2.5 bg-white border border-gray-300 rounded-sm text-sm focus:outline-none focus:border-[#642D92]"
                 >
+                  <option value="">None / Section-Wide (General)</option>
                   {COMMITTEE_OPTIONS.map((option) => (
                     <option key={option} value={option}>
                       {option}
@@ -316,7 +428,7 @@ export default function MemberCalendarClient({
               type="text"
               value={location}
               onChange={(e) => setLocation(e.target.value)}
-              placeholder="e.g., Harlem Community Room or Zoom link"
+              placeholder="e.g., 108 W 146th St, New York, NY 10039"
               className="w-full px-3.5 py-2.5 bg-white border border-gray-300 rounded-sm text-sm focus:outline-none focus:border-[#642D92]"
             />
           </div>
@@ -347,7 +459,11 @@ export default function MemberCalendarClient({
               disabled={submitting}
               className="px-6 py-2.5 bg-[#3C0258] hover:bg-[#642D92] text-white text-sm font-semibold rounded-sm transition cursor-pointer disabled:opacity-60"
             >
-              {submitting ? 'Saving...' : 'Save to Calendar'}
+              {submitting
+                ? 'Saving...'
+                : recurrence === 'none'
+                  ? 'Save to Calendar'
+                  : `Save ${occurrences} Occurrences`}
             </button>
           </div>
         </form>
@@ -387,7 +503,7 @@ export default function MemberCalendarClient({
                 <div className="space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-sm bg-[#F9F7FC] text-[#642D92]">
-                      {event.committee_name || 'General'}
+                      {event.committee_name || 'Section-Wide'}
                     </span>
                     <span
                       className={`text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-sm ${
