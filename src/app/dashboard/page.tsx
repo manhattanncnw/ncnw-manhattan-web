@@ -135,7 +135,7 @@ async function DashboardContent() {
     {
       title: 'Photo & Flyer Uploader',
       description: 'Upload event flyers and program gallery photos.',
-      href: '#media-uploader',
+      href: '/dashboard/media',
       status: '',
       icon: FileUp,
       enabled: isAdminOrChair,
