@@ -224,6 +224,16 @@ export default function MemberCalendarClient({
 
   const [events, setEvents] = useState<CalendarEvent[]>(initialEvents)
   const [viewMode, setViewMode] = useState<'month' | 'list'>('month')
+  const [listFilter, setListFilter] = useState<'upcoming' | 'past'>('upcoming')
+
+  const now = new Date()
+  const upcomingEvents = events
+    .filter((ev) => new Date(ev.end_date || ev.event_date) >= now)
+    .sort((a, b) => new Date(a.event_date).getTime() - new Date(b.event_date).getTime())
+  const pastEvents = events
+    .filter((ev) => new Date(ev.end_date || ev.event_date) < now)
+    .sort((a, b) => new Date(b.event_date).getTime() - new Date(a.event_date).getTime())
+  const displayedListEvents = listFilter === 'upcoming' ? upcomingEvents : pastEvents
   const [currentMonth, setCurrentMonth] = useState(() => {
     const firstEvent = initialEvents[0]
     if (firstEvent) {
@@ -539,7 +549,7 @@ export default function MemberCalendarClient({
               }`}
             >
               <List className="w-3.5 h-3.5" />
-              List ({events.length})
+              List ({upcomingEvents.length})
             </button>
           </div>
 
@@ -907,8 +917,34 @@ export default function MemberCalendarClient({
 
       {/* LIST VIEW */}
       {viewMode === 'list' && (
+          <>
+          <div className="mb-4 flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setListFilter('upcoming')}
+              className={`px-3.5 py-1.5 text-xs font-semibold rounded-sm border transition-colors ${
+                listFilter === 'upcoming'
+                  ? 'bg-[#290049] text-white border-[#290049]'
+                  : 'bg-white text-[#555555] border-gray-300 hover:bg-[#F9F7FC]'
+              }`}
+            >
+              Upcoming ({upcomingEvents.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setListFilter('past')}
+              className={`px-3.5 py-1.5 text-xs font-semibold rounded-sm border transition-colors ${
+                listFilter === 'past'
+                  ? 'bg-[#290049] text-white border-[#290049]'
+                  : 'bg-white text-[#555555] border-gray-300 hover:bg-[#F9F7FC]'
+              }`}
+            >
+              Past ({pastEvents.length})
+            </button>
+          </div>
+
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {events.map((event) => {
+          {displayedListEvents.map((event) => {
             const dateObj = new Date(event.event_date)
             const formattedDate = dateObj.toLocaleDateString('en-US', {
               weekday: 'short',
@@ -1025,7 +1061,7 @@ export default function MemberCalendarClient({
             )
           })}
         </div>
-      )}
+      </>)}
 
       {/* EVENT DETAIL MODAL */}
       {selectedEvent && (
