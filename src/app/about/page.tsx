@@ -1,3 +1,4 @@
+import { getSiteContentMap } from '@/lib/site-content'
 import Link from 'next/link'
 
 const executiveCommitteeSlots = [
@@ -9,7 +10,13 @@ const executiveCommitteeSlots = [
   'Treasurer',
 ]
 
-export default function AboutPage() {
+export default async function AboutPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ preview?: string }>
+}) {
+  const sp = searchParams ? await searchParams : {}
+  const siteContent = await getSiteContentMap({ preview: sp?.preview === '1' })
   return (
     <main className="flex-1 flex flex-col bg-white text-[#333333]">
       {/* 1. Charcoal Header Banner */}
@@ -31,8 +38,14 @@ export default function AboutPage() {
         <div className="border-2 border-dashed border-[#642D92]/30 bg-[#F9F7FC] rounded-sm p-10 space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <h2 className="text-2xl sm:text-3xl font-bold text-[#3C0258]">
-              NCNW National History
-            </h2>
+              NCNW National History</h2>
+          </div>
+          {siteContent.about_national_history && (
+            <p className="text-sm sm:text-base text-gray-700 leading-relaxed whitespace-pre-line">
+              {siteContent.about_national_history}
+            </p>
+          )}
+          <div className="hidden">
             <span className="self-start sm:self-auto text-xs font-semibold uppercase tracking-wider text-[#642D92]/80 px-3 py-1.5 border border-[#642D92]/25 rounded-sm bg-white">
               Content Coming Soon
             </span>
@@ -48,8 +61,14 @@ export default function AboutPage() {
         <div className="border-2 border-dashed border-[#642D92]/30 bg-[#F9F7FC] rounded-sm p-10 space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <h2 className="text-2xl sm:text-3xl font-bold text-[#3C0258]">
-              Manhattan Section History
-            </h2>
+              Manhattan Section History</h2>
+          </div>
+          {siteContent.about_section_history && (
+            <p className="text-sm sm:text-base text-gray-700 leading-relaxed whitespace-pre-line">
+              {siteContent.about_section_history}
+            </p>
+          )}
+          <div className="hidden">
             <span className="self-start sm:self-auto text-xs font-semibold uppercase tracking-wider text-[#642D92]/80 px-3 py-1.5 border border-[#642D92]/25 rounded-sm bg-white">
               Content Coming Soon
             </span>

@@ -1,3 +1,4 @@
+import { getSiteContentMap } from '@/lib/site-content'
 import { Suspense } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
@@ -186,7 +187,7 @@ export default function HomePage() {
               President&apos;s Message
             </p>
             <p className="text-lg font-medium text-[#3C0258]">
-              This space is reserved for the President&apos;s welcome message.
+              {siteContent.about_president_message || "This space is reserved for the President's welcome message."}
             </p>
           </div>
           <span className="text-xs font-semibold uppercase tracking-wider text-[#642D92]/80 px-3 py-1.5 border border-[#642D92]/25 rounded-sm bg-white">
