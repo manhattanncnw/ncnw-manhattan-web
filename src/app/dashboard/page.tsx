@@ -160,7 +160,8 @@ async function DashboardContent() {
       href: '/dashboard/approvals',
       status: '',
       icon: ShieldCheck,
-      enabled: isExecutive,
+      enabled: isExecutive,},
+    {
       title: 'Confidential Governance Vault',
       description: 'Private, signed-URL document storage for Bylaws amendments, Audit reports, and Section Admins.',
       href: '/dashboard/vault',
