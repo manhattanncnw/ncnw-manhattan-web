@@ -331,13 +331,6 @@ export default function CommitteeWorkspaceClient({
             </button>
           </div>
         )}
-        {false && (((prev) => !prev)}
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#DEBFFF] hover:bg-[#cfa4fa] text-[#3C0258] text-sm font-semibold rounded-sm transition cursor-pointer shrink-0"
-          >
-            <Plus className="w-4 h-4" />
-            {showForm ? 'Close Draft Form' : 'New Draft Update'}
-          </button>
-        )}
       </div>
 
       {/* Status Summary Row */}
