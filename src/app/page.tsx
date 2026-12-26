@@ -93,7 +93,7 @@ async function UpcomingEvents() {
           weekday: 'short',
           month: 'long',
           day: 'numeric',
-          year: 'numeric',, timeZone: 'America/New_York' })
+          year: 'numeric', timeZone: 'America/New_York' })
 
         return (
           <article
