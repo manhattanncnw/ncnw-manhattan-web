@@ -115,7 +115,18 @@ async function UpcomingEvents() {
 
             {event.location && (
               <div className="pt-4 border-t border-gray-100 text-sm">
-                <p className="text-[#333333] font-medium">{event.location}</p>
+                <p className="text-[#333333] font-medium">{/^https?:\/\//i.test(event.location.trim()) ? (
+                        <a
+                          href={event.location.trim()}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-[#290049] underline break-all hover:opacity-80"
+                        >
+                          {event.location}
+                        </a>
+                      ) : (
+                        event.location
+                      )}</p>
               </div>
             )}
           </article>
