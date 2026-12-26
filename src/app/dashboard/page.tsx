@@ -9,6 +9,7 @@ import {
   PlusSquare,
   ShieldCheck,
   UserCheck,
+  Lock,
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import SignOutButton from '@/components/SignOutButton'
@@ -100,6 +101,10 @@ async function DashboardContent() {
 
   // Keep role checks under the hood to unlock CMS workspace tiles
   const isExecutive = isSuperAdmin || role === 'admin' || role === 'section_admin'
+  const isVaultAuthorized =
+    isSuperAdmin ||
+    role === 'admin' ||
+    role === 'section_admin'
   const isAdminOrChair =
     isSuperAdmin ||
     role === 'admin' ||
@@ -156,6 +161,12 @@ async function DashboardContent() {
       status: '',
       icon: ShieldCheck,
       enabled: isExecutive,
+      title: 'Confidential Governance Vault',
+      description: 'Private, signed-URL document storage for Bylaws amendments, Audit reports, and Section Admins.',
+      href: '/dashboard/vault',
+      status: '',
+      icon: Lock,
+      enabled: isVaultAuthorized,
     },
   ]
 
