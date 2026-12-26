@@ -428,7 +428,14 @@ export default function PublicCalendarClient({ events }: Props) {
                       {selectedEvent.location}
                     </a>
                   ) : (
-                    selectedEvent.location
+                    <a
+                      href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(selectedEvent.location.trim())}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[#290049] underline hover:opacity-80"
+                    >
+                      {selectedEvent.location}
+                    </a>
                   )}</span>
                 </p>
               )}
