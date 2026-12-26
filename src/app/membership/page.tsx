@@ -81,7 +81,7 @@ export default function MembershipPage() {
               </p>
               <ul className="space-y-2 text-sm text-[#333333] list-disc list-inside">
                 <li>Pay your national dues directly through the NCNW portal.</li>
-                <li>Save your confirmation email and National Membership Number.</li>
+                <li>Save your confirmation email and payment receipt confirmation.</li>
               </ul>
             </div>
 
@@ -111,7 +111,7 @@ export default function MembershipPage() {
                 PayPal so our Membership Committee can add you to the section roster.
               </p>
               <ul className="space-y-2 text-sm text-[#333333] list-disc list-inside">
-                <li>Include your full name, email, phone number, and National ID.</li>
+                <li>Include your full name, email, phone number, and your national payment confirmation.</li>
                 <li>Pay securely online using our Manhattan Section PayPal link below.</li>
               </ul>
             </div>
@@ -244,7 +244,7 @@ export default function MembershipPage() {
                 </p>
                 <p>
                   Yes. Please complete Step 1 on ncnw.org/membership/ before submitting
-                  your local Manhattan Section dues so we can verify your National ID.
+                  your local Manhattan Section dues so we can verify your national membership status.
                 </p>
               </div>
               <div>

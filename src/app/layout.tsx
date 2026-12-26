@@ -1,3 +1,4 @@
+import { Suspense } from 'react'
 import type { Metadata } from 'next'
 import { Geist, Geist_Mono } from 'next/font/google'
 import Navbar from '@/components/Navbar'
@@ -15,7 +16,7 @@ const geistMono = Geist_Mono({
 })
 
 export const metadata: Metadata = {
-  title: 'NCNW Manhattan Section | Chartered November 1953',
+  title: 'NCNW Manhattan Section',
   description:
     'Official website of the National Council of Negro Women, Inc. — Manhattan Section. Empowering women of African descent, their families, and communities.',
 }
@@ -30,7 +31,7 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased min-h-screen flex flex-col bg-white text-[#333333]`}
       >
-        <Navbar />
+        <Suspense fallback={<div className="h-20 bg-white border-b border-gray-100" />}><Navbar /></Suspense>
         <div className="flex-1 flex flex-col">{children}</div>
         <Footer />
       </body>

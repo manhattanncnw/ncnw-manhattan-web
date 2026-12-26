@@ -1,0 +1,326 @@
+import { Suspense } from 'react'
+import Link from 'next/link'
+import { redirect } from 'next/navigation'
+import {
+  Calendar,
+  FileUp,
+  FolderKanban,
+  Link2,
+  PlusSquare,
+  ShieldCheck,
+  UserCheck,
+} from 'lucide-react'
+import { createClient } from '@/lib/supabase/server'
+import SignOutButton from '@/components/SignOutButton'
+
+const SUPER_ADMIN_EMAILS = ['techmanhattanncnw@gmail.com']
+
+interface MemberProfile {
+  full_name?: string | null
+  email?: string | null
+  role?: string | null
+  membership_status?: string | null
+  membership_tier?: string | null
+  is_financial?: boolean | null
+  committee_name?: string | null
+}
+
+async function DashboardContent() {
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+
+  if (!user) {
+    redirect('/login')
+  }
+
+  const { data: profileRow } = await supabase
+    .from('profiles')
+    .select('*')
+    .eq('id', user.id)
+    .maybeSingle()
+
+  const profile = (profileRow as MemberProfile | null) ?? null
+  const metadata = user.user_metadata ?? {}
+
+  const email = profile?.email || user.email || '—'
+  const isSuperAdmin =
+    SUPER_ADMIN_EMAILS.includes(email.toLowerCase()) ||
+    (profile?.role || '').toLowerCase() === 'super_admin'
+
+  const fullName =
+    profile?.full_name ||
+    (metadata.full_name as string | undefined) ||
+    (metadata.name as string | undefined) ||
+    email.split('@')[0] ||
+    'Member'
+
+  const role = isSuperAdmin
+    ? 'super_admin'
+    : (profile?.role || (metadata.role as string | undefined) || 'member').toLowerCase()
+
+  const membershipTier = (
+    profile?.membership_tier ||
+    (metadata.membership_tier as string | undefined) ||
+    ''
+  ).toLowerCase()
+
+  const committeeName =
+    profile?.committee_name || (metadata.committee_name as string | undefined) || null
+
+  // Anyone with login access has already been verified as financial both nationally & locally
+  const isFinancial =
+    profile?.is_financial ??
+    (profile?.membership_status
+      ? profile.membership_status.toLowerCase() === 'active'
+      : true)
+
+  // Tags: ONLY Life Member / Legacy Life Member + the committee they are in
+  const badges: { label: string; style: string }[] = []
+
+  if (membershipTier.includes('legacy')) {
+    badges.push({
+      label: 'Legacy Life Member',
+      style: 'bg-[#DEBFFF] text-[#3C0258]',
+    })
+  } else if (membershipTier.includes('life')) {
+    badges.push({
+      label: 'Life Member',
+      style: 'bg-[#DEBFFF] text-[#3C0258]',
+    })
+  }
+
+  if (committeeName) {
+    badges.push({
+      label: committeeName,
+      style: 'bg-[#642D92] text-white',
+    })
+  }
+
+  // Keep role checks under the hood to unlock CMS workspace tiles
+  const isAdminOrChair =
+    isSuperAdmin ||
+    role === 'admin' ||
+    role === 'section_admin' ||
+    role === 'chair' ||
+    role === 'committee_chair' ||
+    role === 'co_chair'
+
+  const workspaceModules = [
+    {
+      title: 'Member Calendar & RSVPs',
+      description: 'View unlocked event locations and manage interactive RSVP rosters.',
+      href: '/dashboard/calendar',
+      status: '',
+      icon: Calendar,
+      enabled: true,
+    },
+    {
+      title: 'Committee Workspace',
+      description: 'Role-scoped workspace for standing committees and section records.',
+      href: '/dashboard/committee',
+      status: '',
+      icon: FolderKanban,
+      enabled: isAdminOrChair,
+    },
+    {
+      title: 'Event & Workshop Builder',
+      description: 'Create and publish section events, workshops, and service projects.',
+      href: '/dashboard/events',
+      status: '',
+      icon: PlusSquare,
+      enabled: isAdminOrChair,
+    },
+    {
+      title: 'Photo & Flyer Uploader',
+      description: 'Upload event flyers and program gallery photos.',
+      href: '/dashboard/media',
+      status: '',
+      icon: FileUp,
+      enabled: isAdminOrChair,
+    },
+    {
+      title: 'Survey & Form Links',
+      description: 'Manage external RSVP, volunteer, and feedback form links.',
+      href: '/dashboard/forms',
+      status: '',
+      icon: Link2,
+      enabled: isAdminOrChair,
+    },
+  ]
+
+  return (
+    <>
+      {/* 1. Charcoal Dashboard Header */}
+      <section className="bg-[#1C1C1C] text-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+          <div className="space-y-3">
+            <p className="text-xs font-semibold uppercase tracking-widest text-[#DEBFFF]">
+              Member Sanctuary
+            </p>
+            <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-white">
+              Welcome, {fullName}
+            </h1>
+            {badges.length > 0 && (
+              <div className="flex flex-wrap gap-2 pt-1">
+                {badges.map((badge) => (
+                  <span
+                    key={badge.label}
+                    className={`inline-block text-xs font-semibold px-3 py-1 rounded-sm ${badge.style}`}
+                  >
+                    {badge.label}
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="shrink-0">
+            <SignOutButton />
+          </div>
+        </div>
+      </section>
+
+      {/* 2. Profile & Financial Status */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {/* Profile Card */}
+          <div className="bg-[#F9F7FC] border-t-4 border-[#642D92] rounded-sm p-7 space-y-4">
+            <div className="flex items-center gap-3">
+              <UserCheck className="w-6 h-6 text-[#642D92]" />
+              <h2 className="text-xl font-bold text-[#3C0258]">Member Profile</h2>
+            </div>
+            <dl className="space-y-2.5 text-sm">
+              <div className="flex justify-between gap-4 border-b border-gray-200/70 pb-2">
+                <dt className="text-[#555555]">Name</dt>
+                <dd className="font-semibold text-[#18191A] text-right">{fullName}</dd>
+              </div>
+              <div className="flex justify-between gap-4 border-b border-gray-200/70 pb-2">
+                <dt className="text-[#555555]">Email</dt>
+                <dd className="font-semibold text-[#18191A] text-right break-all">{email}</dd>
+              </div>
+              <div className="flex justify-between gap-4">
+                <dt className="text-[#555555]">Committee</dt>
+                <dd className="font-semibold text-[#18191A] text-right">
+                  {committeeName || 'Not assigned yet'}
+                </dd>
+              </div>
+            </dl>
+          </div>
+
+          {/* Financial Status Card */}
+          <div className="bg-[#F9F7FC] border-t-4 border-[#3C0258] rounded-sm p-7 space-y-4 flex flex-col justify-between">
+            <div className="space-y-4">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <ShieldCheck className="w-6 h-6 text-[#3C0258]" />
+                  <h2 className="text-xl font-bold text-[#3C0258]">Standing</h2>
+                </div>
+                <span
+                  className={`text-xs font-semibold px-3 py-1 rounded-sm ${
+                    isFinancial
+                      ? 'bg-emerald-100 text-emerald-800'
+                      : 'bg-amber-100 text-amber-800'
+                  }`}
+                >
+                  {isFinancial ? 'In Good Standing' : 'Renewal Needed'}
+                </span>
+              </div>
+              <p className="text-sm text-[#555555] leading-relaxed">
+                {isFinancial
+                  ? 'Verified active with National NCNW and the Manhattan Section.'
+                  : 'Please complete both National NCNW and local Manhattan Section dues to maintain active standing.'}
+              </p>
+            </div>
+
+            <div className="pt-2">
+              <Link
+                href="/membership"
+                className="inline-block text-sm font-semibold text-[#642D92] hover:text-[#3C0258] hover:underline"
+              >
+                View Membership &amp; Dues Instructions &rarr;
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 3. CMS & Member Workspace Tiles */}
+      <section className="bg-[#BF97F0] border-y border-[#3C0258]/15 py-14 flex-1">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+          <div className="space-y-1">
+            <p className="text-xs font-semibold uppercase tracking-widest text-[#3C0258]">
+              Workspace
+            </p>
+            <h2 className="text-2xl sm:text-3xl font-bold text-[#18191A]">
+              Member &amp; Committee Tools
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {workspaceModules.map((mod) => {
+              const Icon = mod.icon
+              return (
+                <div
+                  key={mod.title}
+                  className={`bg-white rounded-sm p-6 flex flex-col justify-between space-y-4 ${
+                    mod.enabled ? 'border border-transparent' : 'opacity-80'
+                  }`}
+                >
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <Icon className="w-6 h-6 text-[#642D92]" />
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-[#642D92] bg-[#F9F7FC] px-2.5 py-1 rounded-sm">
+                        {mod.status}
+                      </span>
+                    </div>
+                    <h3 className="text-lg font-bold text-[#18191A]">{mod.title}</h3>
+                    <p className="text-sm text-[#555555] leading-relaxed">
+                      {mod.description}
+                    </p>
+                  </div>
+
+                  {mod.href.startsWith('/') ? (
+                    <Link
+                      href={mod.href}
+                      className="text-sm font-semibold text-[#3C0258] hover:underline"
+                    >
+                      Open &rarr;
+                    </Link>
+                  ) : (
+                    <span className="text-xs font-medium text-[#555555]">
+                      {isAdminOrChair ? 'Ready to build next' : 'Chair / Admin access'}
+                    </span>
+                  )}
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      </section>
+    </>
+  )
+}
+
+function DashboardFallback() {
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-6 w-full">
+      <div className="h-32 bg-gray-100 rounded-sm animate-pulse" />
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="h-48 bg-gray-100 rounded-sm animate-pulse" />
+        <div className="h-48 bg-gray-100 rounded-sm animate-pulse" />
+      </div>
+    </div>
+  )
+}
+
+export default function DashboardPage() {
+  return (
+    <main className="flex-1 flex flex-col bg-white text-[#333333]">
+      <Suspense fallback={<DashboardFallback />}>
+        <DashboardContent />
+      </Suspense>
+    </main>
+  )
+}

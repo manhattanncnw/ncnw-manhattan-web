@@ -68,6 +68,7 @@ async function UpcomingEvents() {
       'id, title, description, event_date, location, registration_link, committees(name)'
     )
     .eq('status', 'published')
+    .eq('visibility', 'public')
     .order('event_date', { ascending: true })
     .limit(3)
 
@@ -92,8 +93,7 @@ async function UpcomingEvents() {
           weekday: 'short',
           month: 'long',
           day: 'numeric',
-          year: 'numeric',
-        })
+          year: 'numeric', timeZone: 'America/New_York' })
 
         return (
           <article
