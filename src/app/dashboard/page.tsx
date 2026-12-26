@@ -99,6 +99,7 @@ async function DashboardContent() {
   }
 
   // Keep role checks under the hood to unlock CMS workspace tiles
+  const isExecutive = isSuperAdmin || role === 'admin' || role === 'section_admin'
   const isAdminOrChair =
     isSuperAdmin ||
     role === 'admin' ||
@@ -147,6 +148,14 @@ async function DashboardContent() {
       status: '',
       icon: Link2,
       enabled: isAdminOrChair,
+    },
+    {
+      title: 'Executive Approval Queue',
+      description: 'Preview pending committee drafts, approve and publish events, or request revisions.',
+      href: '/dashboard/approvals',
+      status: '',
+      icon: ShieldCheck,
+      enabled: isExecutive,
     },
   ]
 
