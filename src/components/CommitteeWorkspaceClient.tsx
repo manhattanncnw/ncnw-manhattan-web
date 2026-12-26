@@ -9,6 +9,7 @@ import {
   Clock,
   FileText,
   Lock,
+  Pencil,
   Plus,
   Send,
   Trash2,
@@ -94,11 +95,57 @@ export default function CommitteeWorkspaceClient({
   const [title, setTitle] = useState('')
   const [body, setBody] = useState('')
 
+  const [editingId, setEditingId] = useState<string | null>(null)
+  const [editTitle, setEditTitle] = useState('')
+  const [editBody, setEditBody] = useState('')
+
   const isAdmin = userRole === 'super_admin' || userRole === 'admin'
   const isCommitteeChair =
     userRole === 'chair' &&
     userCommittee?.toLowerCase() === committeeName.toLowerCase()
   const canEdit = isAdmin || isCommitteeChair
+
+  function startEditing(item: ContentItem) {
+    setEditingId(item.id)
+    setEditTitle(item.title)
+    setEditBody(item.body)
+    setError(null)
+  }
+
+  function cancelEditing() {
+    setEditingId(null)
+    setEditTitle('')
+    setEditBody('')
+  }
+
+  async function handleSaveEdit(e: React.FormEvent, itemId: string) {
+    e.preventDefault()
+    setUpdatingId(itemId)
+    setError(null)
+
+    const { data, error: updateError } = await supabase
+      .from('content')
+      .update({
+        title: editTitle.trim(),
+        body: editBody.trim(),
+      })
+      .eq('id', itemId)
+      .select('id, title, body, status, committee_name, created_at, published_at')
+      .single()
+
+    setUpdatingId(null)
+
+    if (updateError) {
+      setError(updateError.message)
+      return
+    }
+
+    setItems((prev) =>
+      prev.map((item) => (item.id === itemId ? (data as ContentItem) : item))
+    )
+    cancelEditing()
+    router.refresh()
+  }
 
   async function handleCreateDraft(e: React.FormEvent) {
     e.preventDefault()
@@ -162,6 +209,7 @@ export default function CommitteeWorkspaceClient({
     setItems((prev) =>
       prev.map((item) => (item.id === itemId ? (data as ContentItem) : item))
     )
+    if (editingId === itemId) cancelEditing()
     router.refresh()
   }
 
@@ -173,6 +221,7 @@ export default function CommitteeWorkspaceClient({
       return
     }
     setItems((prev) => prev.filter((item) => item.id !== itemId))
+    if (editingId === itemId) cancelEditing()
     router.refresh()
   }
 
@@ -327,59 +376,144 @@ export default function CommitteeWorkspaceClient({
             </div>
           ) : (
             <div className="space-y-4">
-              {items.map((item) => (
-                <article
-                  key={item.id}
-                  className="bg-white border border-gray-200 rounded-sm p-5 space-y-3"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span
-                      className={`text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-sm ${STATUS_STYLES[item.status]}`}
-                    >
-                      {STATUS_LABELS[item.status]}
-                    </span>
-                    <span className="text-xs text-[#555555]">
-                      {new Date(item.created_at).toLocaleDateString('en-US', {
-                        month: 'short',
-                        day: 'numeric',
-                        year: 'numeric',
-                      })}
-                    </span>
-                  </div>
+              {items.map((item) => {
+                const isEditing = editingId === item.id
 
-                  <h3 className="text-base font-bold text-[#18191A]">{item.title}</h3>
-                  <p className="text-sm text-[#555555] whitespace-pre-wrap leading-relaxed">
-                    {item.body}
-                  </p>
+                return (
+                  <article
+                    key={item.id}
+                    className="bg-white border border-gray-200 rounded-sm p-5 space-y-3"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span
+                        className={`text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-sm ${STATUS_STYLES[item.status]}`}
+                      >
+                        {STATUS_LABELS[item.status]}
+                      </span>
+                      <span className="text-xs text-[#555555]">
+                        {new Date(item.created_at).toLocaleDateString('en-US', {
+                          month: 'short',
+                          day: 'numeric',
+                          year: 'numeric',
+                        })}
+                      </span>
+                    </div>
 
-                  {canEdit && (
-                    <div className="pt-3 border-t border-gray-100 flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex flex-wrap items-center gap-2">
-                        {item.status === 'draft' && (
+                    {isEditing ? (
+                      <form
+                        onSubmit={(e) => handleSaveEdit(e, item.id)}
+                        className="space-y-3 pt-1"
+                      >
+                        <div className="space-y-1">
+                          <label className="block text-xs font-semibold text-[#18191A]">
+                            Title *
+                          </label>
+                          <input
+                            type="text"
+                            required
+                            value={editTitle}
+                            onChange={(e) => setEditTitle(e.target.value)}
+                            className="w-full px-3 py-2 bg-white border border-gray-300 rounded-sm text-sm focus:outline-none focus:border-[#642D92]"
+                          />
+                        </div>
+                        <div className="space-y-1">
+                          <label className="block text-xs font-semibold text-[#18191A]">
+                            Body / Notes *
+                          </label>
+                          <textarea
+                            rows={4}
+                            required
+                            value={editBody}
+                            onChange={(e) => setEditBody(e.target.value)}
+                            className="w-full px-3 py-2 bg-white border border-gray-300 rounded-sm text-sm focus:outline-none focus:border-[#642D92]"
+                          />
+                        </div>
+                        <div className="flex items-center justify-end gap-2">
                           <button
                             type="button"
-                            disabled={updatingId === item.id}
-                            onClick={() =>
-                              handleStatusChange(item.id, 'pending_approval')
-                            }
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-semibold rounded-sm cursor-pointer disabled:opacity-60"
+                            onClick={cancelEditing}
+                            className="px-3 py-1.5 border border-gray-300 bg-white hover:bg-gray-50 text-xs font-semibold text-[#333333] rounded-sm cursor-pointer"
                           >
-                            <Send className="w-3.5 h-3.5" />
-                            Submit for Approval
+                            Cancel
                           </button>
-                        )}
+                          <button
+                            type="submit"
+                            disabled={updatingId === item.id}
+                            className="px-4 py-1.5 bg-[#3C0258] hover:bg-[#642D92] text-white text-xs font-semibold rounded-sm transition cursor-pointer disabled:opacity-60"
+                          >
+                            {updatingId === item.id ? 'Saving...' : 'Save Changes'}
+                          </button>
+                        </div>
+                      </form>
+                    ) : (
+                      <>
+                        <h3 className="text-base font-bold text-[#18191A]">
+                          {item.title}
+                        </h3>
+                        <p className="text-sm text-[#555555] whitespace-pre-wrap leading-relaxed">
+                          {item.body}
+                        </p>
+                      </>
+                    )}
 
-                        {item.status === 'pending_approval' && isAdmin && (
-                          <>
-                            <button
-                              type="button"
-                              disabled={updatingId === item.id}
-                              onClick={() => handleStatusChange(item.id, 'published')}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-sm cursor-pointer disabled:opacity-60"
-                            >
-                              <CheckCircle2 className="w-3.5 h-3.5" />
-                              Approve &amp; Publish
-                            </button>
+                    {canEdit && !isEditing && (
+                      <div className="pt-3 border-t border-gray-100 flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
+                          {item.status === 'draft' && (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => startEditing(item)}
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-gray-300 hover:bg-gray-50 text-[#333333] text-xs font-semibold rounded-sm cursor-pointer"
+                              >
+                                <Pencil className="w-3.5 h-3.5" />
+                                Edit
+                              </button>
+                              <button
+                                type="button"
+                                disabled={updatingId === item.id}
+                                onClick={() =>
+                                  handleStatusChange(item.id, 'pending_approval')
+                                }
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-semibold rounded-sm cursor-pointer disabled:opacity-60"
+                              >
+                                <Send className="w-3.5 h-3.5" />
+                                Submit for Approval
+                              </button>
+                            </>
+                          )}
+
+                          {item.status === 'pending_approval' && isAdmin && (
+                            <>
+                              <button
+                                type="button"
+                                disabled={updatingId === item.id}
+                                onClick={() => handleStatusChange(item.id, 'published')}
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-sm cursor-pointer disabled:opacity-60"
+                              >
+                                <CheckCircle2 className="w-3.5 h-3.5" />
+                                Approve &amp; Publish
+                              </button>
+                              <button
+                                type="button"
+                                disabled={updatingId === item.id}
+                                onClick={() => handleStatusChange(item.id, 'draft')}
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-gray-300 hover:bg-gray-50 text-[#333333] text-xs font-semibold rounded-sm cursor-pointer disabled:opacity-60"
+                              >
+                                <Undo2 className="w-3.5 h-3.5" />
+                                Return to Draft
+                              </button>
+                            </>
+                          )}
+
+                          {item.status === 'pending_approval' && !isAdmin && (
+                            <span className="inline-flex items-center gap-1 text-xs font-medium text-amber-700">
+                              <Clock className="w-3.5 h-3.5" />
+                              Awaiting Admin Approval
+                            </span>
+                          )}
+
+                          {item.status === 'published' && isAdmin && (
                             <button
                               type="button"
                               disabled={updatingId === item.id}
@@ -387,43 +521,24 @@ export default function CommitteeWorkspaceClient({
                               className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-gray-300 hover:bg-gray-50 text-[#333333] text-xs font-semibold rounded-sm cursor-pointer disabled:opacity-60"
                             >
                               <Undo2 className="w-3.5 h-3.5" />
-                              Return to Draft
+                              Unpublish to Draft
                             </button>
-                          </>
-                        )}
+                          )}
+                        </div>
 
-                        {item.status === 'pending_approval' && !isAdmin && (
-                          <span className="inline-flex items-center gap-1 text-xs font-medium text-amber-700">
-                            <Clock className="w-3.5 h-3.5" />
-                            Awaiting Admin Approval
-                          </span>
-                        )}
-
-                        {item.status === 'published' && isAdmin && (
-                          <button
-                            type="button"
-                            disabled={updatingId === item.id}
-                            onClick={() => handleStatusChange(item.id, 'draft')}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-gray-300 hover:bg-gray-50 text-[#333333] text-xs font-semibold rounded-sm cursor-pointer disabled:opacity-60"
-                          >
-                            <Undo2 className="w-3.5 h-3.5" />
-                            Unpublish to Draft
-                          </button>
-                        )}
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(item.id)}
+                          className="inline-flex items-center gap-1 text-xs text-red-600 hover:underline font-medium cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          Delete
+                        </button>
                       </div>
-
-                      <button
-                        type="button"
-                        onClick={() => handleDelete(item.id)}
-                        className="inline-flex items-center gap-1 text-xs text-red-600 hover:underline font-medium cursor-pointer"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                        Delete
-                      </button>
-                    </div>
-                  )}
-                </article>
-              ))}
+                    )}
+                  </article>
+                )
+              })}
             </div>
           )}
         </div>
