@@ -1,3 +1,4 @@
+import { Suspense } from 'react'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { ArrowLeft } from 'lucide-react'
@@ -21,7 +22,7 @@ const STANDING_COMMITTEES = [
   'Audit',
 ]
 
-export default async function DashboardEventsPage() {
+async function EventsHubContent() {
   const supabase = await createClient()
 
   const {
@@ -56,6 +57,17 @@ export default async function DashboardEventsPage() {
     .order('event_date', { ascending: true })
 
   return (
+    <EventsCommandCenterClient
+      initialEvents={(events as ManagedEvent[]) ?? []}
+      userRole={userRole}
+      userCommittee={profile?.committee_name ?? null}
+      committees={STANDING_COMMITTEES}
+    />
+  )
+}
+
+export default function DashboardEventsPage() {
+  return (
     <div className="min-h-screen bg-white">
       <div className="bg-[#18191A] text-white py-10 px-6">
         <div className="max-w-6xl mx-auto space-y-2">
@@ -74,12 +86,15 @@ export default async function DashboardEventsPage() {
       </div>
 
       <main className="max-w-6xl mx-auto px-6 py-10">
-        <EventsCommandCenterClient
-          initialEvents={(events as ManagedEvent[]) ?? []}
-          userRole={userRole}
-          userCommittee={profile?.committee_name ?? null}
-          committees={STANDING_COMMITTEES}
-        />
+        <Suspense
+          fallback={
+            <div className="p-8 bg-[#F9F7FC] border border-gray-200 rounded-sm text-sm text-[#555555]">
+              Loading events hub...
+            </div>
+          }
+        >
+          <EventsHubContent />
+        </Suspense>
       </main>
     </div>
   )

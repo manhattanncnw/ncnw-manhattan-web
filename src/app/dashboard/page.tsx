@@ -127,7 +127,7 @@ async function DashboardContent() {
     {
       title: 'Event & Workshop Builder',
       description: 'Create and publish section events, workshops, and service projects.',
-      href: '/dashboard/calendar',
+      href: '/dashboard/events',
       status: '',
       icon: PlusSquare,
       enabled: isAdminOrChair,
