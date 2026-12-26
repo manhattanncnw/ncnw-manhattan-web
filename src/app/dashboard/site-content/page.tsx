@@ -25,32 +25,44 @@ export default async function SiteContentPage() {
     redirect('/dashboard')
   }
 
-  const { data: rows } = await supabase
-    .from('site_content')
-    .select('key, label, page, content, updated_at')
-    .order('page', { ascending: true })
-    .order('key', { ascending: true })
+  const [{ data: rows }, { data: revisions }] = await Promise.all([
+    supabase
+      .from('site_content')
+      .select(
+        'key, label, page, content, draft_content, has_unpublished_draft, updated_at'
+      )
+      .order('page', { ascending: true })
+      .order('key', { ascending: true }),
+    supabase
+      .from('site_content_revisions')
+      .select('id, content_key, previous_content, new_content, published_at')
+      .order('published_at', { ascending: false })
+      .limit(50),
+  ])
 
   return (
-    <div className="min-h-screen bg-[#F9F7FC] py-10 px-4">
-      <div className="max-w-4xl mx-auto">
-        <div className="mb-6">
-          <Link
-            href="/dashboard"
-            className="text-sm font-medium text-[#290049] hover:underline"
-          >
-            ← Back to Dashboard
-          </Link>
-          <h1 className="text-3xl font-bold text-[#290049] mt-2">
-            Public Site Content
-          </h1>
-          <p className="text-sm text-gray-600 mt-1">
-            Super Admin only. Edit public copy for the Home, About, and Membership pages.
-          </p>
+    <div className="min-h-screen bg-[#F9F7FC] py-6 px-4">
+      <div className="max-w-[1600px] mx-auto">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <Link
+              href="/dashboard"
+              className="text-sm font-medium text-[#290049] hover:underline"
+            >
+              ← Back to Dashboard
+            </Link>
+            <h1 className="text-2xl font-bold text-[#290049] mt-1">
+              Public Site Content Studio
+            </h1>
+            <p className="text-xs text-gray-600">
+              Super Admin only. Edit in Draft, preview live on the right, then Publish when ready.
+            </p>
+          </div>
         </div>
 
         <SiteContentEditorClient
           initialRows={rows ?? []}
+          initialRevisions={revisions ?? []}
           userId={user.id}
         />
       </div>
