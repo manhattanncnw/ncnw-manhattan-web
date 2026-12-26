@@ -52,6 +52,7 @@ type RecurrenceType =
   | 'yearly'
 
 const COMMITTEE_OPTIONS = [
+  'National Event',
   'Executive Committee',
   'Audit',
   'Bylaws',
@@ -1116,7 +1117,18 @@ export default function MemberCalendarClient({
               {selectedEvent.location && (
                 <p className="flex items-start gap-2 text-[#555555]">
                   <MapPin className="w-4 h-4 shrink-0 mt-0.5 text-[#642D92]" />
-                  <span>{selectedEvent.location}</span>
+                  <span>{/^https?:\/\//i.test(selectedEvent.location.trim()) ? (
+                    <a
+                      href={selectedEvent.location.trim()}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[#290049] underline break-all hover:opacity-80"
+                    >
+                      {selectedEvent.location}
+                    </a>
+                  ) : (
+                    selectedEvent.location
+                  )}</span>
                 </p>
               )}
               {selectedEvent.description && (
