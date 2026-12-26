@@ -38,6 +38,10 @@ function formatBytes(bytes: number | null): string {
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`
 }
 
+function formatDisplayName(name: string) {
+  return name.replace(/^\d{10,}-/, '').replace(/_/g, ' ')
+}
+
 export default function ConfidentialVaultClient({
   initialFiles,
   allowedFolders,
@@ -120,7 +124,7 @@ export default function ConfidentialVaultClient({
       return
     }
 
-    setSuccess(`Uploaded "${file.name}" to the ${FOLDER_LABELS[activeFolder]} vault.`)
+    setSuccess(`Uploaded "${formatDisplayName(file.name)}" to the ${FOLDER_LABELS[activeFolder]} vault.`)
     await refreshFolder(activeFolder)
   }
 
@@ -144,7 +148,7 @@ export default function ConfidentialVaultClient({
   }
 
   async function handleDelete(file: VaultFile) {
-    if (!window.confirm(`Permanently delete "${file.name}" from the confidential vault?`)) {
+    if (!window.confirm(`Permanently delete "${formatDisplayName(file.name)}" from the confidential vault?`)) {
       return
     }
 
@@ -164,7 +168,7 @@ export default function ConfidentialVaultClient({
     }
 
     setFiles((prev) => prev.filter((f) => f.path !== file.path))
-    setSuccess(`Deleted "${file.name}".`)
+    setSuccess(`Deleted "${formatDisplayName(file.name)}".`)
   }
 
   return (
@@ -259,7 +263,7 @@ export default function ConfidentialVaultClient({
                 <FileText className="w-5 h-5 text-[#642D92] shrink-0 mt-0.5" />
                 <div className="min-w-0">
                   <p className="text-sm font-semibold text-[#18191A] truncate">
-                    {file.name}
+                    {formatDisplayName(file.name)}
                   </p>
                   <p className="text-xs text-[#555555] mt-0.5">
                     {formatBytes(file.size)}
