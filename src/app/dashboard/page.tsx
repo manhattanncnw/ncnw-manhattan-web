@@ -143,7 +143,7 @@ async function DashboardContent() {
     {
       title: 'Survey & Form Links',
       description: 'Manage external RSVP, volunteer, and feedback form links.',
-      href: '#form-manager',
+      href: '/dashboard/forms',
       status: '',
       icon: Link2,
       enabled: isAdminOrChair,
