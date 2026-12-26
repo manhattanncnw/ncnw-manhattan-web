@@ -86,6 +86,26 @@ export default function ExecutiveApprovalsClient({
     })
   }, [items, activeTab, search])
 
+  async function logAuditAction(
+    action: 'approved' | 'revision_requested' | 'unpublished',
+    item: ApprovalItem,
+    notes?: string
+  ) {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser()
+
+    await supabase.from('audit_logs').insert({
+      actor_id: user?.id ?? null,
+      actor_name: reviewerName,
+      action,
+      entity_type: 'event',
+      entity_id: item.id,
+      entity_title: item.title,
+      notes: notes?.trim() || null,
+    })
+  }
+
   async function handleApprove(item: ApprovalItem) {
     setBusyId(item.id)
     setError(null)
@@ -109,6 +129,7 @@ export default function ExecutiveApprovalsClient({
     setItems((prev) =>
       prev.map((i) => (i.id === item.id ? (data as ApprovalItem) : i))
     )
+    await logAuditAction('approved', item)
     setSuccess(`Approved and published "${item.title}".`)
     router.refresh()
   }
@@ -154,6 +175,7 @@ export default function ExecutiveApprovalsClient({
     )
     setRevisionOpenId(null)
     setRevisionNote('')
+    await logAuditAction('revision_requested', item, revisionNote)
     setSuccess(`Returned "${item.title}" to draft with revision notes.`)
     router.refresh()
   }
@@ -181,6 +203,7 @@ export default function ExecutiveApprovalsClient({
     setItems((prev) =>
       prev.map((i) => (i.id === item.id ? (data as ApprovalItem) : i))
     )
+    await logAuditAction('unpublished', item)
     setSuccess(`Moved "${item.title}" back to Pending Approval.`)
     router.refresh()
   }
