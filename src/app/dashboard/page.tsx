@@ -169,6 +169,14 @@ async function DashboardContent() {
       icon: Lock,
       enabled: isVaultAuthorized,
     },
+    {
+      title: 'Public Site Content',
+      description: 'Edit public copy (Hero, President’s Message, History, Membership). Super Admin only.',
+      href: '/dashboard/site-content',
+      status: '',
+      icon: ShieldCheck,
+      enabled: profile?.role === 'super_admin',
+    },
   ]
 
   return (
