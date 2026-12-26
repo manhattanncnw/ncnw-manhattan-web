@@ -157,7 +157,13 @@ function EventsFallback() {
   )
 }
 
-export default function HomePage() {
+export default async function HomePage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ preview?: string }>
+}) {
+  const sp = searchParams ? await searchParams : {}
+  const siteContent = await getSiteContentMap({ preview: sp?.preview === '1' })
   return (
     <main className="bg-white text-[#333333]">
       {/* 1. Charcoal Hero Banner */}
