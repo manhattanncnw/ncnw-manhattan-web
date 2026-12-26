@@ -1,6 +1,8 @@
 import { getSiteContentMap } from '@/lib/site-content'
 import Link from 'next/link'
 
+export const instant = false
+
 const executiveCommitteeSlots = [
   'President',
   '1st Vice President',
