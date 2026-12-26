@@ -8,6 +8,7 @@ import EventsCommandCenterClient, {
 } from '@/components/EventsCommandCenterClient'
 
 const STANDING_COMMITTEES = [
+  'National Event',
   'Executive Committee',
   'Program Committee',
   'Good Health WINS',
