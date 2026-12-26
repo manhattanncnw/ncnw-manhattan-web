@@ -1,7 +1,8 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Link from 'next/link'
+import { createClient } from '@/lib/supabase/client'
 import { usePathname } from 'next/navigation'
 import { Menu, X } from 'lucide-react'
 
@@ -18,6 +19,20 @@ const DONATE_URL =
 
 export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [isSignedIn, setIsSignedIn] = useState(false)
+
+  useEffect(() => {
+    const supabase = createClient()
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setIsSignedIn(!!session)
+    })
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      setIsSignedIn(!!session)
+    })
+    return () => subscription.unsubscribe()
+  }, [])
   const pathname = usePathname()
 
   return (
@@ -71,10 +86,10 @@ export default function Navbar() {
             </a>
 
             <Link
-              href="/login"
+              href={isSignedIn ? '/dashboard' : '/login'}
               className="px-5 py-2.5 bg-[#DEBFFF] hover:bg-[#cfa4fa] text-[#3C0258] text-sm font-semibold rounded-sm transition"
             >
-              Member Login
+              {isSignedIn ? 'Dashboard' : 'Member Login'}
             </Link>
           </nav>
 
