@@ -21,6 +21,28 @@ import {
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 
+
+function renderClickableLocation(location: string) {
+  const trimmed = location.trim()
+  const isUrl = /^https?:\/\//i.test(trimmed) || /^www\./i.test(trimmed)
+  const href = isUrl
+    ? /^https?:\/\//i.test(trimmed)
+      ? trimmed
+      : `https://${trimmed}`
+    : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(trimmed)}`
+
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="text-[#642D92] hover:underline break-all min-w-0"
+    >
+      {trimmed}
+    </a>
+  )
+}
+
 export interface CalendarEvent {
   id: string
   title: string
@@ -190,7 +212,7 @@ function downloadSingleIcs(event: CalendarEvent) {
     `DTSTART:${start}`,
     `DTEND:${end}`,
     `SUMMARY:${event.title}`,
-    event.location ? `LOCATION:${event.location}` : '',
+    event.location ? `LOCATION:${renderClickableLocation(event.location)}` : '',
     event.description ? `DESCRIPTION:${event.description.replace(/\r?\n/g, '\\n')}` : '',
     'END:VEVENT',
     'END:VCALENDAR',
@@ -982,7 +1004,7 @@ export default function MemberCalendarClient({
                   {event.location && (
                     <p className="text-sm text-[#555555] flex items-start gap-2">
                       <MapPin className="w-4 h-4 shrink-0 mt-0.5 text-[#642D92]" />
-                      <span className="break-words">{event.location}</span>
+                      <span className="break-words">{renderClickableLocation(event.location)}</span>
                     </p>
                   )}
                   {event.description && (
@@ -1124,7 +1146,7 @@ export default function MemberCalendarClient({
                       rel="noopener noreferrer"
                       className="text-[#290049] underline break-all hover:opacity-80"
                     >
-                      {selectedEvent.location}
+                      {renderClickableLocation(selectedEvent.location)}
                     </a>
                   ) : (
                     <a
@@ -1133,7 +1155,7 @@ export default function MemberCalendarClient({
                       rel="noopener noreferrer"
                       className="text-[#290049] underline hover:opacity-80"
                     >
-                      {selectedEvent.location}
+                      {renderClickableLocation(selectedEvent.location)}
                     </a>
                   )}</span>
                 </p>
