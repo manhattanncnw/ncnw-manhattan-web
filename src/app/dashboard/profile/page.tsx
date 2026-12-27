@@ -15,7 +15,7 @@ export default async function PersonalProfilePage() {
 
   const { data: profile } = await supabase
     .from('profiles')
-    .select('id, full_name, email, role, committee_name')
+    .select('id, full_name, email, avatar_url, birthday')
     .eq('id', user.id)
     .maybeSingle()
 
@@ -23,12 +23,12 @@ export default async function PersonalProfilePage() {
     id: user.id,
     full_name: profile?.full_name ?? '',
     email: profile?.email ?? user.email ?? '',
-    role: profile?.role ?? 'member',
-    committee_name: profile?.committee_name ?? null,
+    avatar_url: profile?.avatar_url ?? null,
+    birthday: profile?.birthday ?? null,
   }
 
   return (
-    <div className="max-w-3xl mx-auto px-4 py-10 space-y-6">
+    <div className="max-w-2xl mx-auto px-4 py-10 space-y-6">
       <div>
         <Link
           href="/dashboard"
@@ -37,10 +37,10 @@ export default async function PersonalProfilePage() {
           ← Back to Dashboard
         </Link>
         <h1 className="text-3xl font-bold text-[#18191A] mt-2">
-          Personal Profile
+          Edit Profile
         </h1>
         <p className="text-sm text-[#555555] mt-1">
-          Manage your display name and view your section role and committee assignment.
+          Update your profile photo, display name, and birthday.
         </p>
       </div>
 

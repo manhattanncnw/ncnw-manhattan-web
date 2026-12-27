@@ -142,14 +142,6 @@ async function DashboardContent() {
 
   const workspaceModules = [
     {
-      title: 'Personal Profile',
-      description: 'Update your display name and review your role and committee assignment.',
-      href: '/dashboard/profile',
-      icon: UserCircle,
-      status: 'Open',
-      enabled: true,
-    },
-    {
       title: 'Member Directory',
       description: 'Browse and search all Manhattan Section members, roles, and committees.',
       href: '/dashboard/directory',
@@ -277,7 +269,15 @@ async function DashboardContent() {
           <div className="bg-[#F9F7FC] border-t-4 border-[#642D92] rounded-sm p-7 space-y-4">
             <div className="flex items-center gap-3">
               <UserCheck className="w-6 h-6 text-[#642D92]" />
-              <h2 className="text-xl font-bold text-[#3C0258]">Member Profile</h2>
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-xl font-bold text-[#3C0258]">Member Profile</h2>
+                <Link
+                  href="/dashboard/profile"
+                  className="px-3 py-1 text-xs font-semibold rounded-sm border border-[#3C0258] text-[#3C0258] hover:bg-[#F9F7FC] transition-colors whitespace-nowrap"
+                >
+                  Edit Profile
+                </Link>
+              </div>
             </div>
             <dl className="space-y-2.5 text-sm">
               <div className="flex justify-between gap-4 border-b border-gray-200/70 pb-2">
