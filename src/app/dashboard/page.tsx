@@ -170,6 +170,14 @@ async function DashboardContent() {
       enabled: isVaultAuthorized,
     },
     {
+      title: 'Committee & Program Photos',
+      description: 'Manage Executive Committee headshots, bios, and Program photo slots. Super Admin only.',
+      href: '/dashboard/site-media',
+      status: '',
+      icon: ShieldCheck,
+      enabled: profile?.role === 'super_admin',
+    },
+    {
       title: 'Public Site Content',
       description: 'Edit public copy (Hero, President’s Message, History, Membership). Super Admin only.',
       href: '/dashboard/site-content',
