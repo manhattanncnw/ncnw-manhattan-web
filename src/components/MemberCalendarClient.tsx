@@ -75,6 +75,7 @@ type RecurrenceType =
 
 const COMMITTEE_OPTIONS = [
   'National Event',
+  'State Coalition',
   'Executive Committee',
   'Audit',
   'Bylaws',
@@ -714,9 +715,7 @@ export default function MemberCalendarClient({
             )}
 
             <div className="space-y-1.5">
-              <label className="block text-sm font-semibold text-[#18191A]">
-                Committee
-              </label>
+              <label className="block text-sm font-semibold text-[#18191A]">Event/Meeting Type</label>
               {userRole === 'chair' ? (
                 <input
                   type="text"
