@@ -1,3 +1,4 @@
+import EventRsvpsClient from '@/components/EventRsvpsClient'
 import { Suspense } from 'react'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
@@ -57,7 +58,12 @@ async function FormsContent() {
     .order('created_at', { ascending: false })
 
   return (
-    <FormLinksManagerClient
+    <EventRsvpsClient
+          events={rsvpEvents ?? []}
+          initialRsvps={eventRsvps ?? []}
+          userId={user.id}
+        />
+        <FormLinksManagerClient
       initialLinks={(links as FormLinkItem[]) ?? []}
       userRole={userRole}
       userCommittee={profile?.committee_name ?? null}
@@ -78,7 +84,17 @@ export default function DashboardFormsPage() {
             <ArrowLeft className="w-3.5 h-3.5" />
             Back to Dashboard
           </Link>
-          <h1 className="text-3xl font-bold">Survey &amp; Form Links</h1>
+          <h1 className="text-3xl font-bold">Survey &amp;
+  const [{ data: rsvpEvents }, { data: eventRsvps }] = await Promise.all([
+    supabase
+      .from('events')
+      .select('id, title, event_date, location')
+      .order('event_date', { ascending: true })
+      .limit(25),
+    supabase
+      .from('event_rsvps')
+      .select('event_id, user_id, status'),
+  ]) Form Links</h1>
           <p className="text-sm text-gray-300">
             Manage external RSVP, volunteer, feedback, and member survey form links.
           </p>
