@@ -1,9 +1,11 @@
+import { requireDashboardAccess } from '@/lib/auth-guards'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import SiteContentEditorClient from '@/components/SiteContentEditorClient'
 
 export default async function SiteContentPage() {
+  await requireDashboardAccess('exec_only')
   const supabase = await createClient()
 
   const {

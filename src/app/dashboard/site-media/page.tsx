@@ -1,3 +1,4 @@
+import { requireDashboardAccess } from '@/lib/auth-guards'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
@@ -8,6 +9,7 @@ import SiteMediaManagerClient, {
 const FOLDERS = ['flyers', 'programs', 'social']
 
 export default async function SiteMediaPage() {
+  await requireDashboardAccess('exec_only')
   const supabase = await createClient()
 
   const {

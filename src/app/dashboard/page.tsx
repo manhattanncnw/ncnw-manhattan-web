@@ -42,6 +42,11 @@ async function DashboardContent() {
     .eq('id', user.id)
     .maybeSingle()
 
+  const normalizedRole = (profile?.role ?? 'member').toLowerCase().trim()
+  const isExec = ['super_admin', 'president', 'exec_board', 'executive_board', 'executive_committee', 'admin'].includes(normalizedRole)
+  const isChair = isExec || ['committee_chair', 'chair'].includes(normalizedRole)
+  const canAccessCommittee = isChair || Boolean(profile?.committee_name?.trim())
+
   const profile = (profileRow as MemberProfile | null) ?? null
   const metadata = user.user_metadata ?? {}
 

@@ -1,3 +1,4 @@
+import { requireDashboardAccess } from '@/lib/auth-guards'
 import { Suspense } from 'react'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
