@@ -102,6 +102,48 @@ export default function SiteMediaManagerClient({
     setSavingId(null)
   }
 
+  async function handleMoveExec(index: number, direction: -1 | 1) {
+    const targetIndex = index + direction
+    if (targetIndex < 0 || targetIndex >= execRows.length) return
+
+    const a = execRows[index]
+    const b = execRows[targetIndex]
+    const tempOrder = -Math.abs(a.sort_order) - 1000
+
+    setSavingId(a.id)
+    setStatus((p) => ({ ...p, [a.id]: 'Reordering...' }))
+
+    // Swap sort_order safely in case of a UNIQUE constraint on sort_order
+    const { error: e1 } = await supabase
+      .from('executive_committee')
+      .update({ sort_order: tempOrder })
+      .eq('id', a.id)
+
+    const { error: e2 } = await supabase
+      .from('executive_committee')
+      .update({ sort_order: a.sort_order })
+      .eq('id', b.id)
+
+    const { error: e3 } = await supabase
+      .from('executive_committee')
+      .update({ sort_order: b.sort_order })
+      .eq('id', a.id)
+
+    const err = e1 || e2 || e3
+    if (err) {
+      setStatus((p) => ({ ...p, [a.id]: `Error: ${err.message}` }))
+      setSavingId(null)
+      return
+    }
+
+    const updated = [...execRows]
+    updated[index] = { ...b, sort_order: a.sort_order }
+    updated[targetIndex] = { ...a, sort_order: b.sort_order }
+    setExecRows(updated)
+    setStatus((p) => ({ ...p, [a.id]: 'Moved!' }))
+    setSavingId(null)
+  }
+
   async function handleSaveProgramSlot(row: ProgramMediaRow) {
     setSavingId(row.id)
     setStatus((p) => ({ ...p, [row.id]: '' }))
@@ -211,7 +253,7 @@ export default function SiteMediaManagerClient({
       {/* Executive Committee Tab */}
       {tab === 'exec' && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {execRows.map((member) => (
+          {execRows.map((member, index) => (
             <div
               key={member.id}
               className="bg-white border border-gray-200 rounded-md p-5 space-y-3 shadow-sm"
@@ -299,7 +341,30 @@ export default function SiteMediaManagerClient({
                 />
               </div>
 
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2 pt-1 border-t border-gray-100">
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => handleMoveExec(index, -1)}
+                    disabled={index === 0 || savingId === member.id}
+                    title="Move earlier"
+                    className="px-2 py-1 text-xs font-semibold rounded-sm border border-gray-300 text-gray-700 hover:bg-gray-50 disabled:opacity-30"
+                  >
+                    ←
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleMoveExec(index, 1)}
+                    disabled={index === execRows.length - 1 || savingId === member.id}
+                    title="Move later"
+                    className="px-2 py-1 text-xs font-semibold rounded-sm border border-gray-300 text-gray-700 hover:bg-gray-50 disabled:opacity-30"
+                  >
+                    →
+                  </button>
+                  <span className="text-[10px] text-gray-400 ml-1">
+                    #{index + 1}
+                  </span>
+                </div>
                 <button
                   type="button"
                   onClick={() => handleSaveExec(member)}
