@@ -106,6 +106,24 @@ function toDateKey(d: Date) {
 
 export default function PublicCalendarClient({ events }: Props) {
   const [viewMode, setViewMode] = useState<'month' | 'list'>('month')
+  const [timeFilter, setTimeFilter] = useState<'upcoming' | 'past'>('upcoming')
+
+  const { upcomingEvents, pastEvents } = useMemo(() => {
+    const today = new Date()
+    today.setHours(0, 0, 0, 0)
+    const upcoming: PublicCalendarEvent[] = []
+    const past: PublicCalendarEvent[] = []
+    for (const ev of events) {
+      if (new Date(ev.event_date) >= today) {
+        upcoming.push(ev)
+      } else {
+        past.push(ev)
+      }
+    }
+    return { upcomingEvents: upcoming, pastEvents: past }
+  }, [events])
+
+  const filteredListEvents = timeFilter === 'upcoming' ? upcomingEvents : pastEvents
   const [currentMonth, setCurrentMonth] = useState(() => {
     const firstEvent = events[0]
     if (firstEvent) {
@@ -316,7 +334,7 @@ export default function PublicCalendarClient({ events }: Props) {
 
       {viewMode === 'list' && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {events.map((event) => {
+          {filteredListEvents.map((event) => {
             const dateObj = new Date(event.event_date)
             const formattedDate = dateObj.toLocaleDateString('en-US', {
               weekday: 'short',
