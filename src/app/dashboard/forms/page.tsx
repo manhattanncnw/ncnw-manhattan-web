@@ -58,7 +58,8 @@ async function FormsContent() {
     .order('created_at', { ascending: false })
 
   return (
-    <EventRsvpsClient
+    <>
+      <EventRsvpsClient
           events={rsvpEvents ?? []}
           initialRsvps={eventRsvps ?? []}
           userId={user.id}
@@ -69,6 +70,7 @@ async function FormsContent() {
       userCommittee={profile?.committee_name ?? null}
       committees={STANDING_COMMITTEES}
     />
+      </>
   )
 }
 
