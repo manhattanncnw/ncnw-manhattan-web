@@ -13,6 +13,7 @@ const EXEC_ROLES = new Set([
   'executive_board',
   'executive_committee',
   'admin',
+  'section_admin',
 ])
 
 const CHAIR_ROLES = new Set([
