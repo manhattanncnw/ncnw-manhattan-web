@@ -1,4 +1,3 @@
-import { Suspense } from 'react'
 import PreviewClickBridge from '@/components/PreviewClickBridge'
 import { Suspense } from 'react'
 import type { Metadata } from 'next'
