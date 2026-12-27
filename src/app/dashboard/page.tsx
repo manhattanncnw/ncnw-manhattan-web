@@ -54,6 +54,24 @@ async function DashboardContent() {
     .order('is_pinned', { ascending: false })
     .order('created_at', { ascending: false })
     .limit(4)
+
+  const { data: myRsvpRows } = await supabase
+    .from('event_rsvps')
+    .select('event_id')
+    .eq('user_id', user.id)
+
+  const myRsvpEventIds = (myRsvpRows ?? []).map((r) => r.event_id).filter(Boolean)
+  const startOfTodayIso = new Date(new Date().setHours(0, 0, 0, 0)).toISOString()
+
+  const { data: upcomingRsvpEvents } = myRsvpEventIds.length > 0
+    ? await supabase
+        .from('events')
+        .select('id, title, event_date, location')
+        .in('id', myRsvpEventIds)
+        .gte('event_date', startOfTodayIso)
+        .order('event_date', { ascending: true })
+        .limit(5)
+    : { data: [] }
   const metadata = user.user_metadata ?? {}
 
   const email = profile?.email || user.email || '—'
@@ -372,6 +390,61 @@ async function DashboardContent() {
               >
                 {isExec ? 'Post or Manage Announcements' : 'Open Full Announcement Board'}
               </Link>
+
+              <div className="pt-4 border-t border-gray-200 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <p className="text-[11px] font-semibold uppercase tracking-widest text-[#642D92]">
+                      Schedule
+                    </p>
+                    <h3 className="text-base font-bold text-[#18191A]">
+                      My Upcoming RSVPs
+                    </h3>
+                  </div>
+                  <Link
+                    href="/dashboard/calendar"
+                    className="text-xs font-semibold text-[#3C0258] hover:underline whitespace-nowrap"
+                  >
+                    Calendar →
+                  </Link>
+                </div>
+
+                {!upcomingRsvpEvents || upcomingRsvpEvents.length === 0 ? (
+                  <p className="text-xs text-[#555555]">
+                    You haven&apos;t RSVP&apos;d to any upcoming events yet. Visit the{' '}
+                    <Link href="/dashboard/calendar" className="text-[#3C0258] font-semibold hover:underline">
+                      Member Calendar
+                    </Link>{' '}
+                    to save your spot.
+                  </p>
+                ) : (
+                  <ul className="space-y-2.5">
+                    {upcomingRsvpEvents.map((ev) => (
+                      <li
+                        key={ev.id}
+                        className="bg-[#F9F7FC] border border-[#642D92]/15 rounded-sm p-3 space-y-1"
+                      >
+                        <p className="text-sm font-bold text-[#18191A] leading-snug">
+                          {ev.title}
+                        </p>
+                        <p className="text-xs text-[#642D92] font-medium">
+                          {new Date(ev.event_date).toLocaleDateString('en-US', {
+                            weekday: 'short',
+                            month: 'short',
+                            day: 'numeric',
+                            year: 'numeric',
+                          })}
+                        </p>
+                        {ev.location && (
+                          <p className="text-xs text-[#555555] truncate">
+                            {ev.location}
+                          </p>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
             </aside>
 
             {/* Right: Member & Committee Tools Grid */}
