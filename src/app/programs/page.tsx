@@ -44,7 +44,7 @@ export default async function ProgramsPage() {
                   {coverMap[program.slug] ? (
                     <img
                       src={coverMap[program.slug]}
-                      alt={program.title}
+                      alt={program.name}
                       className="w-full h-full object-cover"
                     />
                   ) : (
