@@ -27,7 +27,7 @@ export default async function AboutPage({
     .order('sort_order', { ascending: true })
   const execMembers = execRows && execRows.length > 0
     ? execRows
-    : execMembers.map((member) => ({
+    : executiveCommitteeSlots.map((role, i) => ({
         id: String(i),
         sort_order: i + 1,
         role_title: role,
@@ -113,7 +113,7 @@ export default async function AboutPage({
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {executiveCommitteeSlots.map((role) => (
+            {execMembers.map((member) => (
               <div
                 key={member.id}
                 className="border-2 border-dashed border-[#3C0258]/25 bg-white rounded-sm p-6 space-y-3"

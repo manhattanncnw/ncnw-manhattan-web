@@ -1,7 +1,18 @@
+import { createClient } from '@/lib/supabase/server'
+export const instant = false
 import Link from 'next/link'
 import { PROGRAMS } from '@/lib/committees'
 
-export default function ProgramsPage() {
+export default async function ProgramsPage() {
+  const supabase = await createClient()
+  const { data: mediaRows } = await supabase
+    .from('program_media')
+    .select('program_slug, slot, photo_url')
+    .eq('slot', 'cover')
+  const coverMap: Record<string, string> = {}
+  for (const row of mediaRows ?? []) {
+    if (row.photo_url) coverMap[row.program_slug] = row.photo_url
+  }
   return (
     <main className="flex-1 flex flex-col bg-white text-[#333333]">
       {/* 1. Charcoal Header Banner */}
@@ -29,10 +40,18 @@ export default function ProgramsPage() {
                 className="flex flex-col bg-white border border-transparent hover:border-[#3C0258] rounded-sm overflow-hidden transition group"
               >
                 {/* Photo Placeholder */}
-                <div className="h-52 w-full bg-[#F9F7FC] border-b border-gray-100 flex items-center justify-center">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-[#642D92]/60">
-                    Photo Coming Soon
-                  </span>
+                <div className="h-52 w-full bg-[#F9F7FC] border-b border-gray-100 flex items-center justify-center overflow-hidden">
+                  {coverMap[program.slug] ? (
+                    <img
+                      src={coverMap[program.slug]}
+                      alt={program.title}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <span className="text-xs font-semibold uppercase tracking-wider text-[#642D92]/60">
+                      Photo Coming Soon
+                    </span>
+                  )}
                 </div>
 
                 {/* Card Content */}

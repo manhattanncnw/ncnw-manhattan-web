@@ -1,3 +1,4 @@
+export const instant = false
 import { Suspense } from 'react'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -127,7 +128,49 @@ export default async function ProgramDetailPage({
         </div>
       </section>
 
-      {/* 2. Photos Placeholder Section */}
+      {await (async () => {
+        const supabaseMedia = await (await import('@/lib/supabase/server')).createClient()
+        const { data: slotRows } = await supabaseMedia
+          .from('program_media')
+          .select('slot, photo_url')
+          .eq('program_slug', slug)
+        const slotMap: Record<string, string> = {}
+        for (const r of slotRows ?? []) {
+          if (r.photo_url) slotMap[r.slot] = r.photo_url
+        }
+        return (
+          <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-6">
+            <h2 className="text-2xl sm:text-3xl font-bold text-[#18191A]">
+              Photos &amp; Highlights
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {[1, 2, 3].map((slot) => {
+                const url = slotMap[`slot_${slot}`]
+                return (
+                  <div
+                    key={slot}
+                    className="h-56 bg-[#F9F7FC] border-2 border-dashed border-[#642D92]/25 rounded-sm flex items-center justify-center overflow-hidden"
+                  >
+                    {url ? (
+                      <img
+                        src={url}
+                        alt={`Photo Slot ${slot}`}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <span className="text-xs font-semibold uppercase tracking-wider text-[#642D92]/60">
+                        Photo Slot {slot}
+                      </span>
+                    )}
+                  </div>
+                )
+              })}
+            </div>
+          </section>
+        )
+      })()}
+      {/* Replaced original photos section */}
+      <div className="hidden">
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-6">
         <h2 className="text-2xl sm:text-3xl font-bold text-[#18191A]">
           Photos &amp; Highlights
@@ -146,6 +189,7 @@ export default async function ProgramDetailPage({
         </div>
       </section>
 
+      </div>
       {/* 3. Program Events */}
       <section className="bg-[#F9F7FC] border-t border-gray-200 py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
