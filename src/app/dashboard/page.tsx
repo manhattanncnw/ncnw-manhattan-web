@@ -1,7 +1,7 @@
 import { Suspense } from 'react'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import {Users, BookOpen, Calendar,
+import {UserCircle, Users, BookOpen, Calendar,
   FileUp,
   FolderKanban,
   Link2,
@@ -141,6 +141,14 @@ async function DashboardContent() {
     role === 'co_chair'
 
   const workspaceModules = [
+    {
+      title: 'Personal Profile',
+      description: 'Update your display name and review your role and committee assignment.',
+      href: '/dashboard/profile',
+      icon: UserCircle,
+      status: 'Open',
+      enabled: true,
+    },
     {
       title: 'Member Directory',
       description: 'Browse and search all Manhattan Section members, roles, and committees.',
