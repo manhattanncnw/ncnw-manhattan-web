@@ -29,6 +29,22 @@ export default function EventRsvpsClient({
   const [rsvps, setRsvps] = useState<RsvpRecord[]>(initialRsvps)
   const [busyEventId, setBusyEventId] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [filter, setFilter] = useState<'upcoming' | 'past'>('upcoming')
+
+  const now = new Date()
+  now.setHours(0, 0, 0, 0)
+
+  const upcomingEvents = events.filter((ev) => {
+    if (!ev.event_date) return true
+    return new Date(ev.event_date) >= now
+  })
+
+  const pastEvents = events.filter((ev) => {
+    if (!ev.event_date) return false
+    return new Date(ev.event_date) < now
+  })
+
+  const visibleEvents = filter === 'upcoming' ? upcomingEvents : pastEvents
 
   async function handleRsvp(
     eventId: string,
@@ -64,14 +80,41 @@ export default function EventRsvpsClient({
   }
 
   return (
-    <div className="bg-white border border-gray-200 rounded-md p-6 shadow-sm space-y-4 mb-8">
-      <div>
-        <h2 className="text-lg font-bold text-[#290049]">
-          Local Event RSVPs
-        </h2>
-        <p className="text-xs text-gray-600 mt-0.5">
-          Click Going on any event below so we can track attendance and growth locally.
-        </p>
+    <div className="bg-white border border-gray-200 rounded-md p-6 shadow-sm space-y-4 mt-8">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 className="text-lg font-bold text-[#290049]">
+            Local Event RSVPs
+          </h2>
+          <p className="text-xs text-gray-600 mt-0.5">
+            Click Going on any event below so we can track attendance and growth locally.
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => setFilter('upcoming')}
+            className={`px-3 py-1.5 text-xs font-semibold rounded-sm transition-colors ${
+              filter === 'upcoming'
+                ? 'bg-[#290049] text-white'
+                : 'border border-gray-300 text-gray-700 hover:bg-gray-50'
+            }`}
+          >
+            Upcoming ({upcomingEvents.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setFilter('past')}
+            className={`px-3 py-1.5 text-xs font-semibold rounded-sm transition-colors ${
+              filter === 'past'
+                ? 'bg-[#290049] text-white'
+                : 'border border-gray-300 text-gray-700 hover:bg-gray-50'
+            }`}
+          >
+            Past ({pastEvents.length})
+          </button>
+        </div>
       </div>
 
       {error && (
@@ -80,13 +123,13 @@ export default function EventRsvpsClient({
         </p>
       )}
 
-      {events.length === 0 ? (
+      {visibleEvents.length === 0 ? (
         <div className="border border-dashed border-gray-300 rounded-sm p-6 text-center text-xs text-gray-500">
-          No events found yet. Add events in the Events / Calendar manager to track RSVPs here.
+          No {filter} events found.
         </div>
       ) : (
         <div className="divide-y divide-gray-100">
-          {events.map((ev) => {
+          {visibleEvents.map((ev) => {
             const eventRsvps = rsvps.filter((r) => r.event_id === ev.id)
             const goingCount = eventRsvps.filter(
               (r) => r.status === 'going'
