@@ -193,7 +193,7 @@ export default function SiteMediaManagerClient({
               : 'bg-white border border-gray-200 text-gray-700'
           }`}
         >
-          Executive Committee (6)
+          Executive Committee ({execRows.length})
         </button>
         <button
           type="button"

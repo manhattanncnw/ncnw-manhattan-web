@@ -105,15 +105,14 @@ export default async function AboutPage({
               Executive Committee
             </h2>
             <Link
-              href="/programs"
+              href="/leadership"
               className="text-sm font-semibold text-[#3C0258] hover:underline"
             >
-              View Programs &rarr;
-            </Link>
+              View Full Executive Board &rarr;</Link>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {execMembers.map((member) => (
+            {execMembers.slice(0, 6).map((member) => (
               <div
                 key={member.id}
                 className="border-2 border-dashed border-[#3C0258]/25 bg-white rounded-sm p-6 space-y-3"
