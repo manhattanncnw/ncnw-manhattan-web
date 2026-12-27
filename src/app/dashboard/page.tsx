@@ -1,7 +1,7 @@
 import { Suspense } from 'react'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import {BookOpen, Calendar,
+import {Users, BookOpen, Calendar,
   FileUp,
   FolderKanban,
   Link2,
@@ -141,6 +141,14 @@ async function DashboardContent() {
     role === 'co_chair'
 
   const workspaceModules = [
+    {
+      title: 'Member Directory',
+      description: 'Browse and search all Manhattan Section members, roles, and committees.',
+      href: '/dashboard/directory',
+      icon: Users,
+      status: 'Open',
+      enabled: true,
+    },
     {
       title: 'Member Resource Library',
       description: 'Read-only access to member bylaws, volunteer guides, meeting recordings, and forms.',
