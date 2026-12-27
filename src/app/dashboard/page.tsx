@@ -36,7 +36,7 @@ async function DashboardContent() {
 
   const { data: profileRow } = await supabase
     .from('profiles')
-    .select('*')
+    .select('*, avatar_url')
     .eq('id', user.id)
     .maybeSingle()
 
@@ -270,7 +270,20 @@ async function DashboardContent() {
             <div className="flex items-center gap-3">
               <UserCheck className="w-6 h-6 text-[#642D92]" />
               <div className="flex items-center justify-between gap-2">
-                <h2 className="text-xl font-bold text-[#3C0258]">Member Profile</h2>
+                <div className="flex items-center gap-3">
+                  {profile?.avatar_url ? (
+                    <img
+                      src={profile.avatar_url}
+                      alt={profile.full_name || 'Member avatar'}
+                      className="w-10 h-10 rounded-full object-cover border border-gray-200 shrink-0"
+                    />
+                  ) : (
+                    <div className="w-10 h-10 rounded-full bg-[#F9F7FC] border border-[#642D92]/20 flex items-center justify-center text-sm font-bold text-[#3C0258] shrink-0">
+                      {(profile?.full_name || user?.email || 'M').charAt(0).toUpperCase()}
+                    </div>
+                  )}
+                  <h2 className="text-xl font-bold text-[#3C0258]">Member Profile</h2>
+                </div>
                 <Link
                   href="/dashboard/profile"
                   className="px-3 py-1 text-xs font-semibold rounded-sm border border-[#3C0258] text-[#3C0258] hover:bg-[#F9F7FC] transition-colors whitespace-nowrap"

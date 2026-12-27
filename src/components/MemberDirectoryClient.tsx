@@ -8,6 +8,7 @@ export type DirectoryMember = {
   email: string | null
   role: string | null
   committee_name: string | null
+  avatar_url?: string | null
 }
 
 function formatRole(role: string | null) {
@@ -86,36 +87,57 @@ export default function MemberDirectoryClient({
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {filtered.map((m) => (
-            <div
-              key={m.id}
-              className="bg-white border border-gray-200 rounded-sm p-5 shadow-sm space-y-2"
-            >
-              <div className="flex items-start justify-between gap-2">
-                <h3 className="text-base font-bold text-[#18191A] leading-snug">
-                  {m.full_name?.trim() || 'Unnamed Member'}
-                </h3>
-                <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-sm bg-[#F9F7FC] text-[#642D92] whitespace-nowrap">
-                  {formatRole(m.role)}
-                </span>
+          {filtered.map((m) => {
+            const displayName = m.full_name?.trim() || 'Unnamed Member'
+            const initial = (displayName !== 'Unnamed Member' ? displayName : m.email || 'M')
+              .charAt(0)
+              .toUpperCase()
+
+            return (
+              <div
+                key={m.id}
+                className="bg-white border border-gray-200 rounded-sm p-5 shadow-sm flex items-start gap-3.5"
+              >
+                {m.avatar_url ? (
+                  <img
+                    src={m.avatar_url}
+                    alt={displayName}
+                    className="w-12 h-12 rounded-full object-cover border border-gray-200 shrink-0"
+                  />
+                ) : (
+                  <div className="w-12 h-12 rounded-full bg-[#F9F7FC] border border-[#642D92]/20 flex items-center justify-center text-base font-bold text-[#3C0258] shrink-0">
+                    {initial}
+                  </div>
+                )}
+
+                <div className="min-w-0 flex-1 space-y-1.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <h3 className="text-sm font-bold text-[#18191A] leading-snug truncate">
+                      {displayName}
+                    </h3>
+                    <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-sm bg-[#F9F7FC] text-[#642D92] whitespace-nowrap shrink-0">
+                      {formatRole(m.role)}
+                    </span>
+                  </div>
+
+                  {m.committee_name?.trim() && (
+                    <p className="text-xs font-medium text-[#3C0258] truncate">
+                      {m.committee_name.trim()}
+                    </p>
+                  )}
+
+                  {m.email && (
+                    <a
+                      href={`mailto:${m.email}`}
+                      className="block text-xs text-gray-600 hover:text-[#642D92] hover:underline truncate"
+                    >
+                      {m.email}
+                    </a>
+                  )}
+                </div>
               </div>
-
-              {m.committee_name?.trim() && (
-                <p className="text-xs font-medium text-[#3C0258]">
-                  {m.committee_name.trim()}
-                </p>
-              )}
-
-              {m.email && (
-                <a
-                  href={`mailto:${m.email}`}
-                  className="block text-xs text-gray-600 hover:text-[#642D92] hover:underline truncate"
-                >
-                  {m.email}
-                </a>
-              )}
-            </div>
-          ))}
+            )
+          })}
         </div>
       )}
     </div>

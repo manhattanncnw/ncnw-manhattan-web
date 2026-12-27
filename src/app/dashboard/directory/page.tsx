@@ -15,7 +15,7 @@ export default async function MemberDirectoryPage() {
 
   const { data: rows } = await supabase
     .from('profiles')
-    .select('id, full_name, email, role, committee_name')
+    .select('id, full_name, email, role, committee_name, avatar_url')
     .order('full_name', { ascending: true })
 
   return (
