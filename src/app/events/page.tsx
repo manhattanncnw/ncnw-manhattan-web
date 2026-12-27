@@ -15,6 +15,7 @@ async function EventsList() {
     )
     .eq('status', 'published')
     .eq('visibility', 'public')
+    .gte('event_date', new Date(new Date().setHours(0, 0, 0, 0)).toISOString())
     .order('event_date', { ascending: true })
 
   const upcomingEvents = (events as PublicCalendarEvent[] | null) ?? []
