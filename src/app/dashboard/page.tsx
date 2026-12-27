@@ -47,6 +47,13 @@ async function DashboardContent() {
   const isExec = ['super_admin', 'president', 'exec_board', 'executive_board', 'executive_committee', 'admin', 'section_admin'].includes(normalizedRole)
   const isChair = isExec || ['committee_chair', 'chair'].includes(normalizedRole)
   const canAccessCommittee = isChair || Boolean(profile?.committee_name?.trim())
+
+  const { data: latestAnnouncements } = await supabase
+    .from('announcements')
+    .select('id, title, body, category, is_pinned, created_at')
+    .order('is_pinned', { ascending: false })
+    .order('created_at', { ascending: false })
+    .limit(4)
   const metadata = user.user_metadata ?? {}
 
   const email = profile?.email || user.email || '—'
@@ -299,7 +306,76 @@ async function DashboardContent() {
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            {/* Left: Announcement Board */}
+            <aside className="lg:col-span-4 bg-white rounded-sm p-6 border border-transparent shadow-sm space-y-4">
+              <div className="flex items-center justify-between gap-2 border-b border-gray-100 pb-3">
+                <div>
+                  <p className="text-[11px] font-semibold uppercase tracking-widest text-[#642D92]">
+                    Updates
+                  </p>
+                  <h3 className="text-lg font-bold text-[#18191A]">
+                    Announcement Board
+                  </h3>
+                </div>
+                <Link
+                  href="/dashboard/announcements"
+                  className="text-xs font-semibold text-[#3C0258] hover:underline whitespace-nowrap"
+                >
+                  {isExec ? 'Manage →' : 'View All →'}
+                </Link>
+              </div>
+
+              {!latestAnnouncements || latestAnnouncements.length === 0 ? (
+                <p className="text-sm text-[#555555] py-4">
+                  No announcements yet. Check back soon for section updates and reminders.
+                </p>
+              ) : (
+                <div className="space-y-4">
+                  {latestAnnouncements.map((item) => (
+                    <div
+                      key={item.id}
+                      className="space-y-1 pb-4 border-b border-gray-100 last:border-b-0 last:pb-0"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-1.5">
+                          {item.is_pinned && (
+                            <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-sm bg-[#290049] text-white">
+                              Pinned
+                            </span>
+                          )}
+                          <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-sm bg-[#F9F7FC] text-[#642D92]">
+                            {item.category}
+                          </span>
+                        </div>
+                        <span className="text-[11px] text-gray-400">
+                          {new Date(item.created_at).toLocaleDateString('en-US', {
+                            month: 'short',
+                            day: 'numeric',
+                          })}
+                        </span>
+                      </div>
+                      <h4 className="text-sm font-bold text-[#18191A]">
+                        {item.title}
+                      </h4>
+                      <p className="text-xs text-[#555555] line-clamp-3 whitespace-pre-line">
+                        {item.body}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <Link
+                href="/dashboard/announcements"
+                className="block w-full text-center text-xs font-semibold py-2 px-3 bg-[#F9F7FC] text-[#3C0258] rounded-sm hover:bg-[#EFE7FA] transition-colors"
+              >
+                {isExec ? 'Post or Manage Announcements' : 'Open Full Announcement Board'}
+              </Link>
+            </aside>
+
+            {/* Right: Member & Committee Tools Grid */}
+            <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-6">
             {workspaceModules.map((mod) => {
               const Icon = mod.icon
               return (
@@ -337,6 +413,7 @@ async function DashboardContent() {
                 </div>
               )
             })}
+            </div>
           </div>
         </div>
       </section>
