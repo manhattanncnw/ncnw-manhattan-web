@@ -149,6 +149,14 @@ async function DashboardContent() {
     {
       title: 'Survey & Form Links',
       description: 'Manage external RSVP, volunteer, and feedback form links.',
+      href: '/dashboard/analytics',
+      status: '',
+      icon: BarChart3,
+      enabled: true,
+    },
+    {
+      title: 'Survey & Form Links',
+      description: 'Manage external RSVP/survey links and track local event RSVPs.',
       href: '/dashboard/forms',
       status: '',
       icon: Link2,

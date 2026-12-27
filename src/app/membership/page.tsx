@@ -1,3 +1,5 @@
+import { getSiteContentMap } from '@/lib/site-content'
+export const instant = false
 import Link from 'next/link'
 
 const membershipTiers = [
@@ -31,7 +33,13 @@ const memberBenefits = [
   'Vote on section business and initiatives as a financial member in good standing.',
 ]
 
-export default function MembershipPage() {
+export default async function MembershipPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ preview?: string }>
+}) {
+  const sp = searchParams ? await searchParams : {}
+  const siteContent = await getSiteContentMap({ preview: sp?.preview === '1' })
   return (
     <main className="flex-1 flex flex-col bg-white text-[#333333]">
       {/* 1. Charcoal Header Banner */}
@@ -41,6 +49,15 @@ export default function MembershipPage() {
             <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-white">
               Membership
             </h1>
+            {siteContent.membership_intro && (
+              <p
+                data-cms-key="membership_intro"
+                data-cms-label="Membership Intro"
+                className="text-lg text-[#B9B9B9] max-w-2xl mt-3"
+              >
+                {siteContent.membership_intro}
+              </p>
+            )}
             <p className="text-lg text-[#B9B9B9]">
               Become a member of the National Council of Negro Women, Inc. and the
               Manhattan Section in two simple steps.
