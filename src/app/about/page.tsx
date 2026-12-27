@@ -1,3 +1,4 @@
+import { createClient } from '@/lib/supabase/server'
 import { getSiteContentMap } from '@/lib/site-content'
 import Link from 'next/link'
 
@@ -19,6 +20,21 @@ export default async function AboutPage({
 }) {
   const sp = searchParams ? await searchParams : {}
   const siteContent = await getSiteContentMap({ preview: sp?.preview === '1' })
+  const supabase = await createClient()
+  const { data: execRows } = await supabase
+    .from('executive_committee')
+    .select('id, sort_order, role_title, name, bio, photo_url')
+    .order('sort_order', { ascending: true })
+  const execMembers = execRows && execRows.length > 0
+    ? execRows
+    : execMembers.map((member) => ({
+        id: String(i),
+        sort_order: i + 1,
+        role_title: role,
+        name: 'Name TBD',
+        bio: 'Bio coming soon.',
+        photo_url: null as string | null,
+      }))
   return (
     <main className="flex-1 flex flex-col bg-white text-[#333333]">
       {/* 1. Charcoal Header Banner */}
@@ -99,17 +115,25 @@ export default async function AboutPage({
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {executiveCommitteeSlots.map((role) => (
               <div
-                key={role}
+                key={member.id}
                 className="border-2 border-dashed border-[#3C0258]/25 bg-white rounded-sm p-6 space-y-3"
               >
                 {/* Photo placeholder */}
-                <div className="w-16 h-16 rounded-full bg-[#F9F7FC] border border-[#642D92]/20" />
+                <div className="w-16 h-16 rounded-full bg-[#F9F7FC] border border-[#642D92]/20 overflow-hidden shrink-0">
+                  {member.photo_url ? (
+                    <img
+                      src={member.photo_url}
+                      alt={member.name}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : null}
+                </div>
                 <div className="space-y-1">
                   <p className="text-xs font-semibold uppercase tracking-wider text-[#642D92]">
-                    {role}
+                    {member.role_title}
                   </p>
-                  <p className="text-lg font-bold text-[#18191A]">Name TBD</p>
-                  <p className="text-sm text-[#555555]">Bio coming soon.</p>
+                  <p className="text-lg font-bold text-[#18191A]">{member.name}</p>
+                  <p className="text-sm text-[#555555]">{member.bio}</p>
                 </div>
               </div>
             ))}
