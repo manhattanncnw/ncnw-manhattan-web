@@ -175,6 +175,15 @@ export default async function HomePage({
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-tight text-white">
               Leading, Empowering, and Advocating in Manhattan
             </h1>
+            {siteContent.home_hero_subtitle && (
+              <p
+                data-cms-key="home_hero_subtitle"
+                data-cms-label="Home Hero Subtitle"
+                className="text-lg text-gray-200 max-w-2xl"
+              >
+                {siteContent.home_hero_subtitle}
+              </p>
+            )}
             <div className="pt-2">
               <Link
                 href="/membership"

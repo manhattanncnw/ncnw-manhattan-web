@@ -15,8 +15,12 @@ export default function PreviewClickBridge() {
     function findEditableTarget(el: HTMLElement | null): HTMLElement | null {
       let cur = el
       while (cur && cur !== document.body) {
+        // Always let real links, buttons, and form controls work normally
+        if (['A', 'BUTTON', 'INPUT', 'SELECT', 'TEXTAREA'].includes(cur.tagName)) {
+          return null
+        }
         if (cur.dataset?.cmsKey) return cur
-        if (['H1', 'H2', 'H3', 'P', 'SECTION'].includes(cur.tagName)) {
+        if (['H1', 'H2', 'H3', 'P'].includes(cur.tagName)) {
           return cur
         }
         cur = cur.parentElement
