@@ -1,16 +1,14 @@
 import { Suspense } from 'react'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import {
-  Calendar,
+import {BookOpen, Calendar,
   FileUp,
   FolderKanban,
   Link2,
   PlusSquare,
   ShieldCheck,
   UserCheck,
-  Lock,
-} from 'lucide-react'
+  Lock,} from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import SignOutButton from '@/components/SignOutButton'
 
@@ -143,6 +141,14 @@ async function DashboardContent() {
     role === 'co_chair'
 
   const workspaceModules = [
+    {
+      title: 'Member Resource Library',
+      description: 'Read-only access to member bylaws, volunteer guides, meeting recordings, and forms.',
+      href: '/dashboard/resources',
+      icon: BookOpen,
+      status: 'Open',
+      enabled: true,
+    },
     {
       title: 'Member Calendar & RSVPs',
       description: 'View unlocked event locations and manage interactive RSVP rosters.',
