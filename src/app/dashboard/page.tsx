@@ -269,8 +269,7 @@ async function DashboardContent() {
           {/* Profile Card */}
           <div className="bg-[#F9F7FC] border-t-4 border-[#642D92] rounded-sm p-7 space-y-4">
             <div className="flex items-center gap-3">
-              <UserCheck className="w-6 h-6 text-[#642D92]" />
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center justify-between gap-2 w-full">
                 <div className="flex items-center gap-3">
                   {profile?.avatar_url ? (
                     <img
