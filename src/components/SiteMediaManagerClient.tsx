@@ -32,13 +32,14 @@ const PROGRAMS = [
   { slug: 'social-justice', label: 'Social Justice' },
   { slug: 'community-service', label: 'Community Service' },
   { slug: 'good-health-wins', label: 'Good Health WINS' },
+  { slug: 'section-highlights', label: 'Leadership Page — Our Section in Action (/leadership)' },
 ]
 
 const SLOT_LABELS: Record<string, string> = {
   cover: 'Card Cover Photo (/programs)',
-  slot_1: 'Photo Slot 1 (/programs/[slug])',
-  slot_2: 'Photo Slot 2 (/programs/[slug])',
-  slot_3: 'Photo Slot 3 (/programs/[slug])',
+  slot_1: 'Photo Slot 1',
+  slot_2: 'Photo Slot 2',
+  slot_3: 'Photo Slot 3',
 }
 
 export default function SiteMediaManagerClient({
