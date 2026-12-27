@@ -264,7 +264,7 @@ async function DashboardContent() {
       </section>
 
       {/* 2. Profile & Financial Status */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-4">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Profile Card */}
           <div className="bg-[#F9F7FC] border-t-4 border-[#642D92] rounded-sm p-7 space-y-4">
@@ -405,7 +405,7 @@ async function DashboardContent() {
         </div>
 
       {/* 3. CMS & Member Workspace Tiles */}
-      <section className="bg-white border-y border-[#3C0258]/15 py-14 flex-1">
+      <section className="bg-white border-y border-[#3C0258]/15 pt-4 pb-12 flex-1">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
           <div className="space-y-1">
             
