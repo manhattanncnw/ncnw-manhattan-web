@@ -405,19 +405,15 @@ async function DashboardContent() {
         </div>
 
       {/* 3. CMS & Member Workspace Tiles */}
-      <div className="space-y-3">
-        <p className="text-xs font-bold uppercase tracking-widest text-[#3C0258] px-1">
-          Workspace
-        </p>
       <section className="bg-[#BF97F0] border-y border-[#3C0258]/15 py-14 flex-1">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
           <div className="space-y-1">
             
           </div>
 
-          <div className="flex flex-col gap-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             {/* Left: Announcement Board */}
-            <aside className="w-full bg-white rounded-sm p-6 border border-transparent shadow-sm space-y-4">
+            <aside className="lg:col-span-4 bg-white rounded-sm p-6 border border-gray-200 shadow-sm space-y-4">
               <div className="flex items-center justify-between gap-2 border-b border-gray-100 pb-3">
                 <div>
                   <p className="text-[11px] font-semibold uppercase tracking-widest text-[#642D92]">
@@ -484,12 +480,16 @@ async function DashboardContent() {
 
             </aside>
 
-            {/* Member & Committee Tools Grid */}
-            <div className="w-full space-y-4">
-              <h2 className="text-2xl font-bold text-[#18191A]">
-                Member &amp; Committee Tools
-              </h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            {/* Right: Member & Committee Tools (with purple box) */}
+            <div className="lg:col-span-8 space-y-3">
+              <p className="text-xs font-bold uppercase tracking-widest text-[#3C0258]">
+                Workspace
+              </p>
+              <div className="bg-[#C084FC]/45 rounded-sm p-6 space-y-4">
+                <h2 className="text-2xl font-bold text-[#18191A]">
+                  Member &amp; Committee Tools
+                </h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             {workspaceModules.map((mod) => {
               const Icon = mod.icon
               return (
@@ -531,8 +531,8 @@ async function DashboardContent() {
             </div>
           </div>
         </div>
-      </section>
-      </div>
+              </div>
+</section>
     </>
   )
 }
