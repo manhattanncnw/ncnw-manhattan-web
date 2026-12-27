@@ -312,6 +312,62 @@ async function DashboardContent() {
         </div>
       </section>
 
+        {/* My Upcoming RSVPs (under Member Profile & Standing) */}
+        <div className="bg-white border border-gray-200 rounded-sm p-6 shadow-sm space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-widest text-[#642D92]">
+                Schedule
+              </p>
+              <h2 className="text-xl font-bold text-[#3C0258]">
+                My Upcoming RSVPs
+              </h2>
+            </div>
+            <Link
+              href="/dashboard/calendar"
+              className="text-xs font-semibold text-[#3C0258] hover:underline whitespace-nowrap"
+            >
+              View Member Calendar →
+            </Link>
+          </div>
+
+          {!upcomingRsvpEvents || upcomingRsvpEvents.length === 0 ? (
+            <p className="text-sm text-[#555555]">
+              You haven&apos;t RSVP&apos;d to any upcoming events yet. Visit the{' '}
+              <Link href="/dashboard/calendar" className="text-[#3C0258] font-semibold hover:underline">
+                Member Calendar
+              </Link>{' '}
+              to save your spot.
+            </p>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {upcomingRsvpEvents.map((ev) => (
+                <div
+                  key={ev.id}
+                  className="bg-[#F9F7FC] border border-[#642D92]/15 rounded-sm p-4 space-y-1"
+                >
+                  <p className="text-sm font-bold text-[#18191A] leading-snug">
+                    {ev.title}
+                  </p>
+                  <p className="text-xs text-[#642D92] font-medium">
+                    {new Date(ev.event_date).toLocaleDateString('en-US', {
+                      weekday: 'short',
+                      month: 'short',
+                      day: 'numeric',
+                      year: 'numeric',
+                    })}
+                  </p>
+                  {ev.location && (
+                    <p className="text-xs text-[#555555] truncate">
+                      {ev.location}
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
       {/* 3. CMS & Member Workspace Tiles */}
       <section className="bg-[#BF97F0] border-y border-[#3C0258]/15 py-14 flex-1">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
@@ -391,60 +447,6 @@ async function DashboardContent() {
                 {isExec ? 'Post or Manage Announcements' : 'Open Full Announcement Board'}
               </Link>
 
-              <div className="pt-4 border-t border-gray-200 space-y-3">
-                <div className="flex items-center justify-between gap-2">
-                  <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-widest text-[#642D92]">
-                      Schedule
-                    </p>
-                    <h3 className="text-base font-bold text-[#18191A]">
-                      My Upcoming RSVPs
-                    </h3>
-                  </div>
-                  <Link
-                    href="/dashboard/calendar"
-                    className="text-xs font-semibold text-[#3C0258] hover:underline whitespace-nowrap"
-                  >
-                    Calendar →
-                  </Link>
-                </div>
-
-                {!upcomingRsvpEvents || upcomingRsvpEvents.length === 0 ? (
-                  <p className="text-xs text-[#555555]">
-                    You haven&apos;t RSVP&apos;d to any upcoming events yet. Visit the{' '}
-                    <Link href="/dashboard/calendar" className="text-[#3C0258] font-semibold hover:underline">
-                      Member Calendar
-                    </Link>{' '}
-                    to save your spot.
-                  </p>
-                ) : (
-                  <ul className="space-y-2.5">
-                    {upcomingRsvpEvents.map((ev) => (
-                      <li
-                        key={ev.id}
-                        className="bg-[#F9F7FC] border border-[#642D92]/15 rounded-sm p-3 space-y-1"
-                      >
-                        <p className="text-sm font-bold text-[#18191A] leading-snug">
-                          {ev.title}
-                        </p>
-                        <p className="text-xs text-[#642D92] font-medium">
-                          {new Date(ev.event_date).toLocaleDateString('en-US', {
-                            weekday: 'short',
-                            month: 'short',
-                            day: 'numeric',
-                            year: 'numeric',
-                          })}
-                        </p>
-                        {ev.location && (
-                          <p className="text-xs text-[#555555] truncate">
-                            {ev.location}
-                          </p>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
             </aside>
 
             {/* Right: Member & Committee Tools Grid */}
