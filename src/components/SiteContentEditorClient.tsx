@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 
 export type SiteContentRow = {
@@ -64,6 +64,7 @@ export default function SiteContentEditorClient({
   const [busyKey, setBusyKey] = useState<string | null>(null)
   const [status, setStatus] = useState<Record<string, string>>({})
   const [showAddForm, setShowAddForm] = useState(false)
+  const [highlightedKey, setHighlightedKey] = useState<string | null>(null)
 
   // Add new block state
   const [newLabel, setNewLabel] = useState('')
@@ -77,6 +78,50 @@ export default function SiteContentEditorClient({
   )
   const pageRows = rows.filter((r) => r.page === activePage)
   const unpublishedCount = rows.filter((r) => r.has_unpublished_draft).length
+
+  
+  useEffect(() => {
+    function onMessage(event: MessageEvent) {
+      if (event.origin !== window.location.origin) return
+      if (event.data?.type !== 'CMS_PREVIEW_CLICK') return
+
+      const { key, label, text } = event.data as {
+        key?: string
+        label?: string
+        text?: string
+      }
+
+      const match =
+        rows.find((r) => key && r.key === key) ||
+        rows.find(
+          (r) =>
+            r.page === activePage &&
+            label &&
+            r.label.toLowerCase().includes(label.toLowerCase().slice(0, 15))
+        )
+
+      if (match) {
+        setActivePage(match.page)
+        setHighlightedKey(match.key)
+        setShowAddForm(false)
+        setTimeout(() => {
+          const el = document.getElementById(`cms-card-${match.key}`)
+          el?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+          const ta = el?.querySelector('textarea')
+          ta?.focus()
+        }, 50)
+        setTimeout(() => setHighlightedKey(null), 2500)
+      } else {
+        setShowAddForm(true)
+        setNewLabel(label || '')
+        setNewKey(key || toSlugKey(activePage, label || 'section'))
+        setNewContent(text || '')
+      }
+    }
+
+    window.addEventListener('message', onMessage)
+    return () => window.removeEventListener('message', onMessage)
+  }, [rows, activePage])
 
   function reloadPreview() {
     if (iframeRef.current?.contentWindow) {
@@ -435,7 +480,12 @@ export default function SiteContentEditorClient({
               return (
                 <div
                   key={row.key}
-                  className="bg-white border border-gray-200 rounded-md p-4 space-y-2.5 shadow-sm"
+                  id={`cms-card-${row.key}`}
+                  className={`bg-white rounded-md p-4 space-y-2.5 shadow-sm transition-all ${
+                    highlightedKey === row.key
+                      ? 'border-2 border-[#642D92] ring-2 ring-[#642D92]/30'
+                      : 'border border-gray-200'
+                  }`}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>

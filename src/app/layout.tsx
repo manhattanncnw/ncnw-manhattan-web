@@ -1,4 +1,6 @@
 import { Suspense } from 'react'
+import PreviewClickBridge from '@/components/PreviewClickBridge'
+import { Suspense } from 'react'
 import type { Metadata } from 'next'
 import { Geist, Geist_Mono } from 'next/font/google'
 import Navbar from '@/components/Navbar'
@@ -34,6 +36,9 @@ export default function RootLayout({
         <Suspense fallback={<div className="h-20 bg-white border-b border-gray-100" />}><Navbar /></Suspense>
         <div className="flex-1 flex flex-col">{children}</div>
         <Footer />
+              <Suspense fallback={null}>
+          <PreviewClickBridge />
+        </Suspense>
       </body>
     </html>
   )
