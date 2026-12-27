@@ -69,17 +69,19 @@ async function FormsContent() {
   ])
 
   return (
-    <EventRsvpsClient
-          events={rsvpEvents ?? []}
-          initialRsvps={eventRsvps ?? []}
-          userId={user.id}
-        />
-        <FormLinksManagerClient
+    <>
+      <EventRsvpsClient
+        events={rsvpEvents ?? []}
+        initialRsvps={eventRsvps ?? []}
+        userId={user.id}
+      />
+      <FormLinksManagerClient
       initialLinks={(links as FormLinkItem[]) ?? []}
       userRole={userRole}
       userCommittee={profile?.committee_name ?? null}
       committees={STANDING_COMMITTEES}
     />
+    </>
   )
 }
 
