@@ -15,6 +15,7 @@ import SignOutButton from '@/components/SignOutButton'
 const SUPER_ADMIN_EMAILS = ['techmanhattanncnw@gmail.com']
 
 interface MemberProfile {
+  avatar_url?: string | null
   full_name?: string | null
   email?: string | null
   role?: string | null
