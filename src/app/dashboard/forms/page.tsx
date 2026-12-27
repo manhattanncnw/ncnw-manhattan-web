@@ -57,7 +57,7 @@ async function FormsContent() {
     )
     .order('created_at', { ascending: false })
 
-  const [{ data: rsvpEvents }, { data: eventRsvps }] = await Promise.all([
+  const [{ data: rsvpEvents }, { data: eventRsvps }, { data: attendeeProfiles }] = await Promise.all([
     supabase
       .from('events')
       .select('id, title, event_date, location')
@@ -66,6 +66,9 @@ async function FormsContent() {
     supabase
       .from('event_rsvps')
       .select('event_id, user_id, status'),
+    supabase
+      .from('profiles')
+      .select('id, full_name, email'),
   ])
 
   return (
@@ -79,6 +82,7 @@ async function FormsContent() {
       <EventRsvpsClient
         events={rsvpEvents ?? []}
         initialRsvps={eventRsvps ?? []}
+        profiles={attendeeProfiles ?? []}
         userId={user.id}
       />
     </>
