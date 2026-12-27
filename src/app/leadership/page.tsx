@@ -12,6 +12,15 @@ export default async function LeadershipPage() {
 
   const members = rows ?? []
 
+  const { data: highlightRows } = await supabase
+    .from('program_media')
+    .select('slot, photo_url')
+    .eq('program_slug', 'section-highlights')
+  const highlightMap: Record<string, string> = {}
+  for (const r of highlightRows ?? []) {
+    if (r.photo_url) highlightMap[r.slot] = r.photo_url
+  }
+
   return (
     <div className="min-h-screen bg-[#F9F7FC]">
       {/* Header */}
@@ -60,6 +69,41 @@ export default async function LeadershipPage() {
               </div>
             </div>
           ))}
+        </div>
+      </section>
+
+      {/* Section Highlights Gallery */}
+      <section className="max-w-7xl mx-auto px-4 pb-16 space-y-6">
+        <div>
+          <h2 className="text-2xl font-bold text-[#18191A]">
+            Our Section in Action
+          </h2>
+          <p className="text-sm text-[#555555] mt-1">
+            Highlights from our meetings, events, and community work.
+          </p>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {[1, 2, 3].map((slot) => {
+            const url = highlightMap[`slot_${slot}`]
+            return (
+              <div
+                key={slot}
+                className="h-56 bg-white border-2 border-dashed border-[#642D92]/25 rounded-sm flex items-center justify-center overflow-hidden shadow-sm"
+              >
+                {url ? (
+                  <img
+                    src={url}
+                    alt={`Section Highlight ${slot}`}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <span className="text-xs font-semibold uppercase tracking-wider text-[#642D92]/60">
+                    Photo Slot {slot}
+                  </span>
+                )}
+              </div>
+            )
+          })}
         </div>
       </section>
     </div>
