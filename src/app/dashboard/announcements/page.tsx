@@ -29,14 +29,37 @@ export default async function AnnouncementsPage() {
     'executive_board',
   ].includes(role)
 
-  const { data: rows } = await supabase
+  const { data: directRows } = await supabase
     .from('announcements')
     .select('id, title, body, category, is_pinned, created_at')
     .order('is_pinned', { ascending: false })
     .order('created_at', { ascending: false })
 
+  const { data: committeeRows } = await supabase
+    .from('content')
+    .select('id, title, body, committee_name, created_at, published_at')
+    .eq('status', 'published')
+    .eq('audience', 'all_members')
+    .order('published_at', { ascending: false })
+
+  const rows: Announcement[] = [
+    ...((directRows as Announcement[]) ?? []),
+    ...(committeeRows ?? []).map((item) => ({
+      id: item.id,
+      title: item.title,
+      body: item.body,
+      category: item.committee_name ?? 'Committee Update',
+      is_pinned: false,
+      created_at: item.published_at ?? item.created_at,
+    })),
+  ].sort((a, b) => {
+    if (a.is_pinned !== b.is_pinned) return a.is_pinned ? -1 : 1
+    return new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+  })
+
   return (
-    <div className="max-w-4xl mx-auto px-4 py-10 space-y-6">
+    <div className="min-h-screen bg-[#F9F7FC]">
+      <div className="max-w-4xl mx-auto px-4 py-10 space-y-6">
       <div>
         <Link
           href="/dashboard"
@@ -53,10 +76,11 @@ export default async function AnnouncementsPage() {
       </div>
 
       <AnnouncementsBoardClient
-        initialAnnouncements={(rows as Announcement[]) ?? []}
+        initialAnnouncements={rows}
         canManage={canManage}
         userId={user.id}
       />
+      </div>
     </div>
   )
 }
