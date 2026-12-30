@@ -47,12 +47,37 @@ async function DashboardContent() {
   const isChair = isExec || ['committee_chair', 'chair'].includes(normalizedRole)
   const canAccessCommittee = isChair || Boolean(profile?.committee_name?.trim())
 
-  const { data: latestAnnouncements } = await supabase
+  const { data: directAnnouncements } = await supabase
     .from('announcements')
     .select('id, title, body, category, is_pinned, created_at')
     .order('is_pinned', { ascending: false })
     .order('created_at', { ascending: false })
     .limit(4)
+
+  const { data: committeeAnnouncements } = await supabase
+    .from('content')
+    .select('id, title, body, committee_name, created_at, published_at')
+    .eq('status', 'published')
+    .eq('audience', 'all_members')
+    .order('published_at', { ascending: false })
+    .limit(4)
+
+  const latestAnnouncements = [
+    ...(directAnnouncements ?? []),
+    ...(committeeAnnouncements ?? []).map((item) => ({
+      id: item.id,
+      title: item.title,
+      body: item.body,
+      category: item.committee_name ?? 'Committee Update',
+      is_pinned: false,
+      created_at: item.published_at ?? item.created_at,
+    })),
+  ]
+    .sort((a, b) => {
+      if (a.is_pinned !== b.is_pinned) return a.is_pinned ? -1 : 1
+      return new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+    })
+    .slice(0, 4)
 
   const { data: myRsvpRows } = await supabase
     .from('event_rsvps')

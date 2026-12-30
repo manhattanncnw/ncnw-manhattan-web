@@ -41,7 +41,7 @@ async function WorkspaceContent({
 
   const { data: contentRows } = await supabase
     .from('content')
-    .select('id, title, body, status, committee_name, created_at, published_at')
+    .select('id, title, body, status, committee_name, created_at, published_at, audience')
     .ilike('committee_name', committee.name)
     .order('created_at', { ascending: false })
 

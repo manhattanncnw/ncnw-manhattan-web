@@ -26,6 +26,7 @@ export interface ContentItem {
   committee_name: string | null
   created_at: string
   published_at: string | null
+  audience?: 'all_members' | 'committee_only'
 }
 
 export interface CommitteeEventPreview {
@@ -104,6 +105,7 @@ export default function CommitteeWorkspaceClient({
 
   const [title, setTitle] = useState('')
   const [body, setBody] = useState('')
+  const [audience, setAudience] = useState<'all_members' | 'committee_only'>('all_members')
 
   const [editingId, setEditingId] = useState<string | null>(null)
   const [editTitle, setEditTitle] = useState('')
@@ -140,7 +142,7 @@ export default function CommitteeWorkspaceClient({
         body: editBody.trim(),
       })
       .eq('id', itemId)
-      .select('id, title, body, status, committee_name, created_at, published_at')
+      .select('id, title, body, status, committee_name, created_at, published_at, audience')
       .single()
 
     setUpdatingId(null)
@@ -217,8 +219,9 @@ export default function CommitteeWorkspaceClient({
         committee_name: committeeName,
         author_id: userId,
         status: 'draft',
+        audience,
       })
-      .select('id, title, body, status, committee_name, created_at, published_at')
+      .select('id, title, body, status, committee_name, created_at, published_at, audience')
       .single()
 
     setSubmitting(false)
@@ -231,6 +234,7 @@ export default function CommitteeWorkspaceClient({
     setItems((prev) => [data as ContentItem, ...prev])
     setTitle('')
     setBody('')
+    setAudience('all_members')
     setShowForm(false)
     router.refresh()
   }
@@ -252,7 +256,7 @@ export default function CommitteeWorkspaceClient({
       .from('content')
       .update(payload)
       .eq('id', itemId)
-      .select('id, title, body, status, committee_name, created_at, published_at')
+      .select('id, title, body, status, committee_name, created_at, published_at, audience')
       .single()
 
     setUpdatingId(null)
@@ -527,6 +531,20 @@ export default function CommitteeWorkspaceClient({
               placeholder="e.g., Q1 Committee Update & Call for Volunteers"
               className="w-full px-3.5 py-2.5 bg-white border border-gray-300 rounded-sm text-sm focus:outline-none focus:border-[#642D92]"
             />
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="block text-sm font-semibold text-[#18191A]">
+              Audience
+            </label>
+            <select
+              value={audience}
+              onChange={(e) => setAudience(e.target.value as 'all_members' | 'committee_only')}
+              className="w-full px-3.5 py-2.5 bg-white border border-gray-300 rounded-sm text-sm focus:outline-none focus:border-[#642D92]"
+            >
+              <option value="all_members">All Members (Shown on Announcement Board)</option>
+              <option value="committee_only">Committee Only (Internal to {committeeName})</option>
+            </select>
           </div>
 
           <div className="space-y-1.5">
