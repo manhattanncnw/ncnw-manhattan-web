@@ -489,7 +489,7 @@ async function DashboardContent() {
                   Member &amp; Committee Tools
                 </h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-            {workspaceModules.map((mod) => {
+            {workspaceModules.filter((mod) => mod.enabled).map((mod) => {
               const Icon = mod.icon
               return (
                 <div
