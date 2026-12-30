@@ -58,7 +58,7 @@ export default async function AnnouncementsPage() {
   })
 
   return (
-    <div className="min-h-screen bg-[#F9F7FC]">
+    <div className="min-h-screen bg-[#C084FC]/45">
       <div className="max-w-4xl mx-auto px-4 py-10 space-y-6">
       <div>
         <Link
