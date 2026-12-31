@@ -401,7 +401,7 @@ async function DashboardContent() {
             </p>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {upcomingRsvpEvents.map((ev) => (
+              {upcomingRsvpEvents.slice(0, 3).map((ev) => (
                 <div
                   key={ev.id}
                   className="bg-[#F9F7FC] border border-[#642D92]/15 rounded-sm p-4 space-y-1"
