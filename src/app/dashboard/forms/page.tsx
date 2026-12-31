@@ -4,9 +4,6 @@ import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { ArrowLeft } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
-import FormLinksManagerClient, {
-  type FormLinkItem,
-} from '@/components/FormLinksManagerClient'
 
 const STANDING_COMMITTEES = [
   'Executive Committee',
@@ -73,13 +70,8 @@ async function FormsContent() {
 
   return (
     <>
-      <FormLinksManagerClient
-      initialLinks={(links as FormLinkItem[]) ?? []}
-      userRole={userRole}
-      userCommittee={profile?.committee_name ?? null}
-      committees={STANDING_COMMITTEES}
-    />
-      <EventRsvpsClient
+
+<EventRsvpsClient
         events={rsvpEvents ?? []}
         initialRsvps={eventRsvps ?? []}
         profiles={attendeeProfiles ?? []}
