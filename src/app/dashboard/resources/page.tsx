@@ -52,11 +52,13 @@ export default async function MemberResourcesPage() {
         </p>
       </div>
 
-      <MemberResourcesClient
-        initialResources={(rows as MemberResource[]) ?? []}
-        canManage={canManage}
-        userId={user.id}
-      />
+      <div className="bg-[#F3E8FF] rounded-sm p-6 border border-[#E9D5FF]">
+        <MemberResourcesClient
+          initialResources={(rows as MemberResource[]) ?? []}
+          canManage={canManage}
+          userId={user.id}
+        />
+      </div>
       </div>
     </div>
   )
