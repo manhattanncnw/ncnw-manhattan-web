@@ -15,7 +15,6 @@ async function EventsList() {
     )
     .eq('status', 'published')
     .or('visibility.eq.public,committee_name.eq.National Event')
-    .gte('event_date', new Date(new Date().setHours(0, 0, 0, 0)).toISOString())
     .order('event_date', { ascending: true })
 
   const upcomingEvents = (events as PublicCalendarEvent[] | null) ?? []
