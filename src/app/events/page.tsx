@@ -14,7 +14,7 @@ async function EventsList() {
       'id, title, description, event_date, end_date, location, registration_link, committee_name'
     )
     .eq('status', 'published')
-    .eq('visibility', 'public')
+    .or('visibility.eq.public,committee_name.eq.National Event')
     .gte('event_date', new Date(new Date().setHours(0, 0, 0, 0)).toISOString())
     .order('event_date', { ascending: true })
 
