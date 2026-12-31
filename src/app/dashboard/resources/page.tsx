@@ -35,7 +35,8 @@ export default async function MemberResourcesPage() {
     .order('created_at', { ascending: false })
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-10 space-y-6">
+    <div className="min-h-screen bg-white">
+      <div className="max-w-5xl mx-auto px-4 py-10 space-y-6">
       <div>
         <Link
           href="/dashboard"
@@ -56,6 +57,7 @@ export default async function MemberResourcesPage() {
         canManage={canManage}
         userId={user.id}
       />
+      </div>
     </div>
   )
 }
