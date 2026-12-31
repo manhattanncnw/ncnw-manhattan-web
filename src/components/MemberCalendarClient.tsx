@@ -249,6 +249,7 @@ export default function MemberCalendarClient({
   const [events, setEvents] = useState<CalendarEvent[]>(initialEvents)
   const [viewMode, setViewMode] = useState<'month' | 'list' | 'my_rsvps'>('month')
   const [listFilter, setListFilter] = useState<'upcoming' | 'past'>('upcoming')
+  const [expandedDescriptions, setExpandedDescriptions] = useState<Record<string, boolean>>({})
 
   const now = new Date()
   const upcomingEvents = events
@@ -1023,11 +1024,35 @@ export default function MemberCalendarClient({
                       <span className="break-words">{renderClickableLocation(event.location)}</span>
                     </p>
                   )}
-                  {event.description && (
-                    <p className="text-sm text-[#555555] leading-relaxed">
-                      {event.description}
-                    </p>
-                  )}
+                  {event.description && (() => {
+                    const isExpanded = !!expandedDescriptions[event.id]
+                    const isLong = event.description.length > 140
+                    return (
+                      <div className="space-y-1">
+                        <p
+                          className={`text-sm text-[#555555] leading-relaxed ${
+                            !isExpanded && isLong ? 'line-clamp-3' : ''
+                          }`}
+                        >
+                          {event.description}
+                        </p>
+                        {isLong && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setExpandedDescriptions((prev) => ({
+                                ...prev,
+                                [event.id]: !prev[event.id],
+                              }))
+                            }
+                            className="text-xs font-semibold text-[#642D92] hover:underline cursor-pointer"
+                          >
+                            {isExpanded ? 'Show less' : 'Read more'}
+                          </button>
+                        )}
+                      </div>
+                    )
+                  })()}
                 </div>
 
                 <div className="pt-4 border-t border-gray-100 space-y-2.5">
