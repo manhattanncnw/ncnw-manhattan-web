@@ -19,7 +19,8 @@ export default async function MemberDirectoryPage() {
     .order('full_name', { ascending: true })
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-10 space-y-6">
+    <div className="min-h-screen bg-white">
+      <div className="max-w-6xl mx-auto px-4 py-10 space-y-6">
       <div>
         <Link
           href="/dashboard"
@@ -36,6 +37,7 @@ export default async function MemberDirectoryPage() {
       </div>
 
       <MemberDirectoryClient members={(rows as DirectoryMember[]) ?? []} />
+      </div>
     </div>
   )
 }
