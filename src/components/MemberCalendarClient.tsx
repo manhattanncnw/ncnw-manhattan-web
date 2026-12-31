@@ -247,7 +247,7 @@ export default function MemberCalendarClient({
   const supabase = createClient()
 
   const [events, setEvents] = useState<CalendarEvent[]>(initialEvents)
-  const [viewMode, setViewMode] = useState<'month' | 'list'>('month')
+  const [viewMode, setViewMode] = useState<'month' | 'list' | 'my_rsvps'>('month')
   const [listFilter, setListFilter] = useState<'upcoming' | 'past'>('upcoming')
 
   const now = new Date()
@@ -257,7 +257,12 @@ export default function MemberCalendarClient({
   const pastEvents = events
     .filter((ev) => new Date(ev.end_date || ev.event_date) < now)
     .sort((a, b) => new Date(b.event_date).getTime() - new Date(a.event_date).getTime())
-  const displayedListEvents = listFilter === 'upcoming' ? upcomingEvents : pastEvents
+  const myUpcomingRsvpCount = upcomingEvents.filter((ev) => ev.user_rsvped).length
+  const baseListEvents = listFilter === 'upcoming' ? upcomingEvents : pastEvents
+  const displayedListEvents =
+    viewMode === 'my_rsvps'
+      ? baseListEvents.filter((ev) => ev.user_rsvped)
+      : baseListEvents
   const [currentMonth, setCurrentMonth] = useState(() => {
     const firstEvent = initialEvents[0]
     if (firstEvent) {
@@ -567,13 +572,25 @@ export default function MemberCalendarClient({
               type="button"
               onClick={() => setViewMode('list')}
               className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold transition cursor-pointer ${
-                viewMode === 'list'
+                (viewMode === 'list' || viewMode === 'my_rsvps')
                   ? 'bg-[#3C0258] text-white'
                   : 'text-[#333333] hover:bg-gray-50'
               }`}
             >
               <List className="w-3.5 h-3.5" />
               List ({upcomingEvents.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('my_rsvps')}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold transition cursor-pointer ${
+                viewMode === 'my_rsvps'
+                  ? 'bg-[#3C0258] text-white'
+                  : 'text-[#333333] hover:bg-gray-50'
+              }`}
+            >
+              <CheckCircle2 className="w-3.5 h-3.5" />
+              My RSVPs ({myUpcomingRsvpCount})
             </button>
           </div>
 
@@ -938,7 +955,7 @@ export default function MemberCalendarClient({
       )}
 
       {/* LIST VIEW */}
-      {viewMode === 'list' && (
+      {(viewMode === 'list' || viewMode === 'my_rsvps') && (
           <>
           <div className="mb-4 flex items-center gap-2">
             <button
