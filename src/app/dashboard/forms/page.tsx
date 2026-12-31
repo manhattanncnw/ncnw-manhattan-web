@@ -101,9 +101,9 @@ export default function DashboardFormsPage() {
             <ArrowLeft className="w-3.5 h-3.5" />
             Back to Dashboard
           </Link>
-          <h1 className="text-3xl font-bold">Survey &amp; Form Links</h1>
+          <h1 className="text-3xl font-bold">RSVP and Tracker</h1>
           <p className="text-sm text-gray-300">
-            Manage external RSVP, volunteer, feedback, and member survey form links.
+            Track local event RSVPs, attendance rosters, and future section trackers.
           </p>
         </div>
       </div>

@@ -216,8 +216,8 @@ async function DashboardContent() {
       enabled: isAdminOrChair,
     },
     {
-      title: 'Survey & Form Links',
-      description: 'Manage external RSVP/survey links and track local event RSVPs.',
+      title: 'RSVP and Tracker',
+      description: 'Track local event RSVPs, attendance rosters, and future section trackers.',
       href: '/dashboard/forms',
       status: '',
       icon: Link2,
